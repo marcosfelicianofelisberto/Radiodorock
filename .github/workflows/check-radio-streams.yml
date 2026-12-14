@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check that streams serve MP3 audio
+      - name: Check that streams serve mobile-compatible audio
         run: |
           python3 - <<'PY'
           import re
