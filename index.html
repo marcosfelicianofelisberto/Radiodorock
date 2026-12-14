@@ -659,6 +659,17 @@
     .player.paused .player-toggle .icon-play { display: block; }
     .player.paused .player-toggle .icon-pause { display: none; }
 
+    .player-skip {
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+    }
+
+    .player-skip:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
     @media (max-width: 720px) {
       .hero {
         flex-direction: column;
@@ -675,6 +686,30 @@
     @media (max-width: 560px) {
       .volume {
         display: none; /* no celular o volume é controlado pelos botões do aparelho */
+      }
+
+      .player {
+        gap: 6px;
+        padding: 8px;
+      }
+
+      .player-art {
+        width: 40px;
+        height: 40px;
+      }
+
+      .player-art::after {
+        inset: 15px;
+      }
+
+      .player-skip {
+        width: 34px;
+        height: 34px;
+      }
+
+      .player-toggle {
+        width: 44px;
+        height: 44px;
       }
 
       .stations {
@@ -775,9 +810,15 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
       <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
     </label>
+    <button id="previous-btn" class="icon-btn player-skip" type="button" aria-label="Rádio anterior" title="Rádio anterior" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
     <button id="toggle-btn" class="icon-btn player-toggle" type="button" aria-label="Pausar ou tocar">
       <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
       <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>
+    </button>
+    <button id="next-btn" class="icon-btn player-skip" type="button" aria-label="Próxima rádio" title="Próxima rádio" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>
   </div>
 
@@ -855,9 +896,12 @@
     const nowName = document.getElementById('now-name');
     const statusEl = document.getElementById('player-status');
     const toggleBtn = document.getElementById('toggle-btn');
+    const previousBtn = document.getElementById('previous-btn');
+    const nextBtn = document.getElementById('next-btn');
     const volumeInput = document.getElementById('volume');
     const stationsEl = document.getElementById('stations');
     const themeToggle = document.getElementById('theme-toggle');
+    const mediaSession = navigator.mediaSession;
 
     let current = null;
 
@@ -917,6 +961,7 @@
         if (!station.card.hidden) visibleCount++;
       });
       document.getElementById('station-count').textContent = `${visibleCount} rádios ao vivo`;
+      updateNavigationButtons();
     }
 
     document.querySelectorAll('#genre-filters .chip').forEach((chip) => {
@@ -932,6 +977,42 @@
       player.classList.toggle('paused', paused);
       document.body.classList.toggle('is-playing', live);
       if (current) current.card.classList.toggle('playing', live);
+      if (mediaSession && current) {
+        mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
+      }
+    }
+
+    function filteredStationIndices() {
+      return STATIONS.reduce((indices, station, index) => {
+        if (genreFilter === 'all' || stationGenre(station) === genreFilter) indices.push(index);
+        return indices;
+      }, []);
+    }
+
+    function updateNavigationButtons() {
+      const disabled = !current || filteredStationIndices().length < 2;
+      previousBtn.disabled = disabled;
+      nextBtn.disabled = disabled;
+    }
+
+    function changeStation(direction) {
+      const indices = filteredStationIndices();
+      if (indices.length < 2) return;
+
+      const currentIndex = STATIONS.indexOf(current);
+      const position = indices.indexOf(currentIndex);
+      const nextPosition = position === -1
+        ? (direction > 0 ? 0 : indices.length - 1)
+        : (position + direction + indices.length) % indices.length;
+      tocar(indices[nextPosition]);
+    }
+
+    function playCurrentStation() {
+      if (!current) return;
+      // Recarrega o stream para voltar ao ao vivo, sem atraso acumulado.
+      audio.src = current.url;
+      setState('Conectando...');
+      audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
     }
 
     function tocar(index) {
@@ -949,6 +1030,14 @@
       nowPlaying.textContent = station.name;
       nowLabel.textContent = `${station.genre} · ${station.source}`;
       nowName.textContent = station.name;
+      updateNavigationButtons();
+      if (mediaSession && 'MediaMetadata' in window) {
+        mediaSession.metadata = new MediaMetadata({
+          title: station.name,
+          artist: `${station.genre} · ${station.source}`,
+          album: 'Rádio FM'
+        });
+      }
       setState('Conectando...');
       audio.src = station.url;
       audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
@@ -957,14 +1046,21 @@
     toggleBtn.addEventListener('click', () => {
       if (!current) return;
       if (audio.paused) {
-        // Recarrega o stream para voltar ao ao vivo, sem atraso acumulado
-        audio.src = current.url;
-        setState('Conectando...');
-        audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
+        playCurrentStation();
       } else {
         audio.pause();
       }
     });
+
+    previousBtn.addEventListener('click', () => changeStation(-1));
+    nextBtn.addEventListener('click', () => changeStation(1));
+
+    if (mediaSession && typeof mediaSession.setActionHandler === 'function') {
+      mediaSession.setActionHandler('previoustrack', () => changeStation(-1));
+      mediaSession.setActionHandler('nexttrack', () => changeStation(1));
+      mediaSession.setActionHandler('play', playCurrentStation);
+      mediaSession.setActionHandler('pause', () => audio.pause());
+    }
 
     volumeInput.addEventListener('input', () => {
       audio.volume = Number(volumeInput.value);
