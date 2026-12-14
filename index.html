@@ -751,19 +751,10 @@
     </section>
 
     <div class="section-title">Estações <small id="station-count"></small></div>
-    <div class="filters" id="region-filters" role="tablist" aria-label="Filtrar por região">
-      <button type="button" class="chip active" data-region="all">Todas</button>
-      <button type="button" class="chip" data-region="br">Nacionais</button>
-      <button type="button" class="chip" data-region="int">Internacionais</button>
-    </div>
     <div class="filters" id="genre-filters" role="tablist" aria-label="Filtrar por gênero">
-      <button type="button" class="chip active" data-genre="all">Todos os gêneros</button>
+      <button type="button" class="chip active" data-genre="all">Todas</button>
       <button type="button" class="chip" data-genre="rock">Rock</button>
-      <button type="button" class="chip" data-genre="pop">Pop</button>
-      <button type="button" class="chip" data-genre="mpb">MPB</button>
-      <button type="button" class="chip" data-genre="jazz">Jazz</button>
       <button type="button" class="chip" data-genre="electronic">Eletrônica</button>
-      <button type="button" class="chip" data-genre="indie">Indie</button>
     </div>
     <main id="stations" class="stations"></main>
 
@@ -788,39 +779,10 @@
   </div>
 
   <script>
-    // Cada estação tem duas cores (c1, c2) usadas nos gradientes e uma região (br = nacional, int = internacional)
+    // Streams MP3 em HTTPS para compatibilidade com navegadores móveis.
     const STATIONS = [
-      { region: 'int', genre: "Classic Rock", name: "The Eagle", source: "181.fm", c1: '#f97316', c2: '#facc15', url: 'https://listen.181fm.com/181-eagle_128k.mp3' },
-      { region: 'int', genre: "Rock n' Roll", name: "Rock 40", source: "181.fm", c1: '#ff3d5a', c2: '#f97316', url: 'https://listen.181fm.com/181-rock40_128k.mp3' },
-      { region: 'int', genre: "Rock Geral", name: "Rock 181", source: "181.fm", c1: '#3b82f6', c2: '#06b6d4', url: 'https://listen.181fm.com/181-rock_128k.mp3' },
-      { region: 'int', genre: "Hard Rock", name: "Hard Rock", source: "181.fm", c1: '#dc2626', c2: '#7f1d1d', url: 'https://listen.181fm.com/181-hardrock_128k.mp3' },
-      { region: 'int', genre: "80s Hair Metal", name: "Hairband", source: "181.fm", c1: '#ec4899', c2: '#a855f7', url: 'https://listen.181fm.com/181-hairband_128k.mp3' },
-      { region: 'int', genre: "Rock Alternativo", name: "The Buzz", source: "181.fm", c1: '#8b5cf6', c2: '#22d3ee', url: 'https://listen.181fm.com/181-buzz_128k.mp3' },
-      { region: 'int', genre: "Alternativo 90s", name: "90s Alternative", source: "181.fm", c1: '#14b8a6', c2: '#84cc16', url: 'https://listen.181fm.com/181-90salt_128k.mp3' },
-      { region: 'int', genre: "Rock Mix", name: "Radio Paradise Rock", source: "Radio Paradise", c1: '#0ea5e9', c2: '#6366f1', url: 'https://stream.radioparadise.com/rock-128' },
-      { region: 'int', genre: "Rock", name: "Rock Antenne", source: "Alemanha", c1: '#f59e0b', c2: '#dc2626', url: 'https://stream.rockantenne.de/rockantenne/stream/mp3' },
-      { region: 'int', genre: "Heavy Metal", name: "Rock Antenne Heavy Metal", source: "Alemanha", c1: '#475569', c2: '#ef4444', url: 'https://stream.rockantenne.de/heavy-metal/stream/mp3' },
-      { region: 'int', genre: "Clássicos do Rock", name: "Rock Antenne Classic Perlen", source: "Alemanha", c1: '#fbbf24', c2: '#b45309', url: 'https://stream.rockantenne.de/classic-perlen/stream/mp3' },
-      { region: 'int', genre: "Rock Alternativo", name: "Rock Antenne Alternative", source: "Alemanha", c1: '#06b6d4', c2: '#7c3aed', url: 'https://stream.rockantenne.de/alternative/stream/mp3' },
-      { region: 'int', genre: "Classic Rock", name: "BOB Classic Rock", source: "Radio BOB! · Alemanha", c1: '#f97316', c2: '#78350f', url: 'https://streams.radiobob.de/bob-classicrock/mp3-128/mediaplayer/' },
-      { region: 'int', genre: "Rock", name: "Virgin Radio", source: "Itália", c1: '#e11d48', c2: '#fb7185', url: 'https://icy.unitedradio.it/Virgin.mp3' },
-      { region: 'int', genre: "Classic Rock", name: "Radio X Classic Rock", source: "Reino Unido", c1: '#2563eb', c2: '#f43f5e', url: 'https://media-ice.musicradio.com/RadioXClassicRockMP3' },
-      { region: 'int', genre: "Indie e Alternativo", name: "KEXP", source: "Seattle · 90,3", c1: '#f59e0b', c2: '#10b981', url: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3' },
-      { region: 'int', genre: "Rock", name: "FIP Rock", source: "França", c1: '#ec4899', c2: '#f97316', url: 'https://icecast.radiofrance.fr/fiprock-midfi.mp3' },
-      { region: 'int', genre: "Metal", name: "FIP Metal", source: "França", c1: '#6b7280', c2: '#a21caf', url: 'https://icecast.radiofrance.fr/fipmetal-midfi.mp3' },
-      { region: 'int', genre: "Rock Anos 70", name: "Left Coast 70s", source: "SomaFM", c1: '#fb923c', c2: '#0d9488', url: 'https://ice4.somafm.com/seventies-128-mp3' },
-      { region: 'int', genre: "Metal", name: "Metal Detector", source: "SomaFM", c1: '#52525b', c2: '#b91c1c', url: 'https://ice4.somafm.com/metal-128-mp3' },
-      { region: 'int', genre: "Rock Anos 80", name: "Awesome 80s", source: "181.fm", c1: '#a855f7', c2: '#06b6d4', url: 'https://listen.181fm.com/181-awesome80s_128k.mp3' },
-      { category: 'jazz', region: 'int', genre: "Jazz", name: "Jazz 24", source: "SomaFM", c1: '#1d4ed8', c2: '#c026d3', url: 'https://ice3.somafm.com/jazz24-128-mp3' },
-      { category: 'jazz', region: 'int', genre: "Jazz", name: "Sonic Universe", source: "SomaFM", c1: '#0ea5e9', c2: '#7c3aed', url: 'https://ice4.somafm.com/sonicuniverse-128-mp3' },
-      { category: 'mpb', region: 'int', genre: "MPB e World", name: "Radio Paradise World", source: "Radio Paradise", c1: '#059669', c2: '#eab308', url: 'https://stream.radioparadise.com/world-128' },
-      { category: 'electronic', region: 'int', genre: "Downtempo", name: "Groove Salad", source: "SomaFM", c1: '#22c55e', c2: '#06b6d4', url: 'https://ice4.somafm.com/groovesalad-128-mp3' },
-      { category: 'electronic', region: 'int', genre: "Ambient", name: "Drone Zone", source: "SomaFM", c1: '#6366f1', c2: '#0f172a', url: 'https://ice4.somafm.com/dronezone-128-mp3' },
-      { category: 'electronic', region: 'int', genre: "Dance", name: "Def Con Radio", source: "SomaFM", c1: '#be123c', c2: '#7c3aed', url: 'https://ice4.somafm.com/defcon-128-mp3' },
-      { category: 'electronic', region: 'int', genre: "Chillout", name: "Digitalis", source: "SomaFM", c1: '#14b8a6', c2: '#3b82f6', url: 'https://ice4.somafm.com/digitalis-128-mp3' },
-      { category: 'indie', region: 'int', genre: "Indie Pop", name: "Indie Pop Rocks!", source: "SomaFM", c1: '#f472b6', c2: '#fb7185', url: 'https://ice4.somafm.com/indiepop-128-mp3' },
-      { category: 'indie', region: 'int', genre: "Indie e Folk", name: "Folk Forward", source: "SomaFM", c1: '#a3e635', c2: '#f59e0b', url: 'https://ice4.somafm.com/folkfwd-128-mp3' },
-      { category: 'indie', region: 'int', genre: "Indie", name: "The Current", source: "Minnesota · 89,3", c1: '#e11d48', c2: '#f59e0b', url: 'https://current.stream.publicradio.org/kcmp.mp3' }
+      { category: 'rock', genre: "Rock", name: "Radio Paradise Rock", source: "Radio Paradise", c1: '#0ea5e9', c2: '#6366f1', url: 'https://stream.radioparadise.com/rock-128' },
+      { category: 'electronic', genre: "Eletrônica · Chill", name: "Groove Salad", source: "SomaFM", c1: '#22c55e', c2: '#06b6d4', url: 'https://ice1.somafm.com/groovesalad-128-mp3' }
     ];
 
     const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>';
@@ -882,46 +844,22 @@
       stationsEl.appendChild(card);
     });
 
-    // Filtros combinados: região + gênero
-    let regionFilter = 'all';
+    // Filtro por gênero
     let genreFilter = 'all';
 
     function stationGenre(station) {
-      if (station.category) return station.category;
-      const genre = station.genre.toLowerCase();
-      if (genre.includes('pop') || genre.includes('hits')) return 'pop';
-      if (genre.includes('jazz') || genre.includes('bossa')) return 'jazz';
-      if (genre.includes('mpb') || genre.includes('samba')) return 'mpb';
-      if (genre.includes('eletr') || genre.includes('electro') || genre.includes('chill') || genre.includes('ambient')) return 'electronic';
-      if (genre.includes('indie') || genre.includes('folk')) return 'indie';
-      return 'rock';
+      return station.category;
     }
-
-    document.querySelectorAll('#region-filters .chip').forEach((chip) => {
-      chip.hidden = chip.dataset.region !== 'all' && !STATIONS.some((station) => station.region === chip.dataset.region);
-    });
-    document.querySelectorAll('#genre-filters .chip').forEach((chip) => {
-      chip.hidden = chip.dataset.genre !== 'all' && !STATIONS.some((station) => stationGenre(station) === chip.dataset.genre);
-    });
 
     function applyFilters() {
       let visibleCount = 0;
       STATIONS.forEach((station) => {
-        const regionMatches = regionFilter === 'all' || station.region === regionFilter;
         const genreMatches = genreFilter === 'all' || stationGenre(station) === genreFilter;
-        station.card.hidden = !(regionMatches && genreMatches);
+        station.card.hidden = !genreMatches;
         if (!station.card.hidden) visibleCount++;
       });
       document.getElementById('station-count').textContent = `${visibleCount} rádios ao vivo`;
     }
-
-    document.querySelectorAll('#region-filters .chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('#region-filters .chip').forEach((item) => item.classList.toggle('active', item === chip));
-        regionFilter = chip.dataset.region;
-        applyFilters();
-      });
-    });
 
     document.querySelectorAll('#genre-filters .chip').forEach((chip) => {
       chip.addEventListener('click', () => {
