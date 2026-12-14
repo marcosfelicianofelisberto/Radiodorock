@@ -834,14 +834,9 @@
       { region: 'int', genre: "Só Metallica", name: "Metallica", source: "Exclusive Radio", c1: '#334155', c2: '#22c55e', url: 'https://streaming.exclusive.radio/er/metallica/icecast.audio' },
       { region: 'int', genre: "Só Iron Maiden", name: "Iron Maiden", source: "Exclusive Radio", c1: '#1e3a8a', c2: '#ef4444', url: 'https://streaming.exclusive.radio/er/ironmaiden/icecast.audio' },
       { region: 'int', genre: "Só Black Sabbath", name: "Black Sabbath", source: "Exclusive Radio", c1: '#581c87', c2: '#111827', url: 'https://streaming.exclusive.radio/er/blacksabbath/icecast.audio' },
-      { category: 'pop', region: 'br', genre: "Pop", name: "Jovem Pan FM", source: "São Paulo · 100,9", c1: '#f97316', c2: '#ef4444', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/JOVEM_PAN_FM_AAC.aac' },
-      { category: 'pop', region: 'br', genre: "Pop", name: "Transamérica", source: "São Paulo · 100,9", c1: '#ec4899', c2: '#3b82f6', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_TRANSAMERICA_FMAAC.aac' },
-      { category: 'pop', region: 'br', genre: "Pop", name: "Nativa FM", source: "São Paulo · 95,3", c1: '#10b981', c2: '#f59e0b', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_NATIVAAFMAAC.aac' },
-      { category: 'pop', region: 'br', genre: "Hits", name: "Antena 1", source: "São Paulo · 94,7", c1: '#14b8a6', c2: '#8b5cf6', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/ANTENA1AAC.aac' },
-      { category: 'mpb', region: 'br', genre: "MPB", name: "Rádio UOL MPB", source: "Web rádio", c1: '#22c55e', c2: '#facc15', url: 'https://radio.uol.com.br/stream/mpb' },
       { category: 'jazz', region: 'int', genre: "Jazz", name: "Jazz 24", source: "Estados Unidos", c1: '#1d4ed8', c2: '#c026d3', url: 'https://ice3.somafm.com/jazz24-128-mp3' },
       { category: 'jazz', region: 'int', genre: "Jazz", name: "Sonic Universe", source: "SomaFM", c1: '#0ea5e9', c2: '#7c3aed', url: 'https://ice4.somafm.com/sonicuniverse-128-mp3' },
-      { category: 'jazz', region: 'int', genre: "Bossa Nova", name: "Bossa Nova 24/7", source: "Web rádio", c1: '#06b6d4', c2: '#84cc16', url: 'https://stream.zeno.fm/ha5z0x1p7k0uv' },
+      { category: 'mpb', region: 'int', genre: "MPB e World", name: "Radio Paradise World", source: "Radio Paradise", c1: '#059669', c2: '#eab308', url: 'https://stream.radioparadise.com/world-128' },
       { category: 'electronic', region: 'int', genre: "Downtempo", name: "Groove Salad", source: "SomaFM", c1: '#22c55e', c2: '#06b6d4', url: 'https://ice4.somafm.com/groovesalad-128-mp3' },
       { category: 'electronic', region: 'int', genre: "Ambient", name: "Drone Zone", source: "SomaFM", c1: '#6366f1', c2: '#0f172a', url: 'https://ice4.somafm.com/dronezone-128-mp3' },
       { category: 'electronic', region: 'int', genre: "Dance", name: "Def Con Radio", source: "SomaFM", c1: '#be123c', c2: '#7c3aed', url: 'https://ice4.somafm.com/defcon-128-mp3' },
@@ -867,6 +862,8 @@
     const themeToggle = document.getElementById('theme-toggle');
 
     let current = null;
+    let fallbackUrls = [];
+    let fallbackIndex = 0;
 
     document.getElementById('station-count').textContent = `${STATIONS.length} rádios ao vivo`;
 
@@ -974,12 +971,37 @@
       nowLabel.textContent = `${station.genre} · ${station.source}`;
       nowName.textContent = station.name;
       setState('Conectando...');
-
-      audio.src = station.url;
-      audio.play().catch(() => {
-        setState('Não foi possível tocar', { paused: true });
-        alert('Não conseguiu tocar.\n\nDica: aumente o volume de MÍDIA do celular e tente de novo.');
+      fallbackUrls = [station.url];
+      const stationGenreValue = stationGenre(station);
+      STATIONS.forEach((alternative) => {
+        if (stationGenre(alternative) === stationGenreValue && alternative.url !== station.url) {
+          fallbackUrls.push(alternative.url);
+        }
       });
+      fallbackUrls = fallbackUrls.slice(0, 4);
+      fallbackIndex = 0;
+      reproduzirAtual();
+    }
+
+    function reproduzirAtual() {
+      if (!current || fallbackIndex >= fallbackUrls.length) {
+        setState('Não foi possível tocar', { paused: true });
+        alert('Não conseguiu tocar.\n\nVerifique sua conexão e tente outra estação.');
+        return;
+      }
+      audio.src = fallbackUrls[fallbackIndex];
+      audio.play().catch(() => setState('Não foi possível tocar', { paused: true }));
+    }
+
+    function tentarProximaFonte() {
+      if (!current) return;
+      fallbackIndex++;
+      if (fallbackIndex < fallbackUrls.length) {
+        setState('Mudando a fonte...');
+        reproduzirAtual();
+      } else {
+        setState('Erro ao conectar na rádio', { paused: true });
+      }
     }
 
     toggleBtn.addEventListener('click', () => {
@@ -1001,9 +1023,7 @@
     audio.addEventListener('playing', () => setState('Ao vivo', { live: true }));
     audio.addEventListener('waiting', () => setState('Carregando...', { live: false }));
     audio.addEventListener('pause', () => setState('Pausado', { paused: true }));
-    audio.addEventListener('error', () => {
-      if (audio.src) setState('Erro ao conectar na rádio', { paused: true });
-    });
+    audio.addEventListener('error', () => tentarProximaFonte());
   </script>
 </body>
 </html>
