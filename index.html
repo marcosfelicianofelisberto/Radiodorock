@@ -781,6 +781,8 @@
     </button>
   </div>
 
+  <audio id="audio" preload="none" playsinline></audio>
+
   <script>
     // Streams em formatos de áudio suportados por navegadores móveis.
     const STATIONS = [
@@ -846,8 +848,7 @@
     const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>';
     const MINI_EQ = '<span class="mini-eq"><span></span><span></span><span></span></span>';
 
-    const audio = new Audio();
-    audio.preload = 'none';
+    const audio = document.getElementById('audio');
     const root = document.documentElement;
     const player = document.getElementById('player');
     const nowPlaying = document.getElementById('now-playing');
@@ -932,6 +933,32 @@
       player.classList.toggle('paused', paused);
       document.body.classList.toggle('is-playing', live);
       if (current) current.card.classList.toggle('playing', live);
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = current
+          ? (audio.paused ? 'paused' : 'playing')
+          : 'none';
+      }
+    }
+
+    function updateMediaSession() {
+      if (!('mediaSession' in navigator) || !('MediaMetadata' in window)) return;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: current.name,
+        artist: `${current.genre} · ${current.source}`,
+        album: 'Rádio FM',
+        artwork: [{
+          src: new URL('icon-192.png', window.location.href).href,
+          sizes: '192x192',
+          type: 'image/png'
+        }]
+      });
+    }
+
+    function playCurrentStation() {
+      if (!current) return;
+      audio.src = current.url;
+      setState('Conectando...');
+      audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
     }
 
     function tocar(index) {
@@ -949,22 +976,24 @@
       nowPlaying.textContent = station.name;
       nowLabel.textContent = `${station.genre} · ${station.source}`;
       nowName.textContent = station.name;
-      setState('Conectando...');
-      audio.src = station.url;
-      audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
+      updateMediaSession();
+      playCurrentStation();
     }
 
     toggleBtn.addEventListener('click', () => {
       if (!current) return;
       if (audio.paused) {
         // Recarrega o stream para voltar ao ao vivo, sem atraso acumulado
-        audio.src = current.url;
-        setState('Conectando...');
-        audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
+        playCurrentStation();
       } else {
         audio.pause();
       }
     });
+
+    if ('mediaSession' in navigator && typeof navigator.mediaSession.setActionHandler === 'function') {
+      navigator.mediaSession.setActionHandler('play', playCurrentStation);
+      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+    }
 
     volumeInput.addEventListener('input', () => {
       audio.volume = Number(volumeInput.value);
