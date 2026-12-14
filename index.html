@@ -779,10 +779,14 @@
   </div>
 
   <script>
-    // Streams MP3 em HTTPS para compatibilidade com navegadores móveis.
+    // Streams em formatos de áudio suportados por navegadores móveis.
     const STATIONS = [
+      { category: 'rock', genre: "Rock", name: "Rock 181", source: "181.fm", c1: '#3b82f6', c2: '#06b6d4', url: 'https://listen.181fm.com/181-rock_128k.mp3' },
+      { category: 'rock', genre: "Hard Rock", name: "Hard Rock 181", source: "181.fm", c1: '#dc2626', c2: '#7f1d1d', url: 'https://listen.181fm.com/181-hardrock_128k.mp3' },
+      { category: 'rock', genre: "Rock", name: "Rock Antenne", source: "Alemanha", c1: '#f59e0b', c2: '#dc2626', url: 'https://stream.rockantenne.de/rockantenne/stream/mp3' },
+      { category: 'rock', genre: "Rock", name: "FIP Rock", source: "França", c1: '#ec4899', c2: '#f97316', url: 'https://icecast.radiofrance.fr/fiprock-midfi.mp3' },
       { category: 'rock', genre: "Rock", name: "Radio Paradise Rock", source: "Radio Paradise", c1: '#0ea5e9', c2: '#6366f1', url: 'https://stream.radioparadise.com/rock-128' },
-      { category: 'electronic', genre: "Eletrônica · Chill", name: "Groove Salad", source: "SomaFM", c1: '#22c55e', c2: '#06b6d4', url: 'https://ice1.somafm.com/groovesalad-128-mp3' }
+      { category: 'electronic', genre: "Eletrônica · Dance", name: "Energy 98", source: "181.fm", c1: '#22c55e', c2: '#06b6d4', url: 'https://listen.181fm.com/181-energy98_128k.mp3' }
     ];
 
     const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>';
