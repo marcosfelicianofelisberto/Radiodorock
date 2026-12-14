@@ -15,14 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - name: Check that streams serve mobile-compatible audio
         run: |
           python3 - <<'PY'
           import concurrent.futures
           import re
-          import subprocess
           import urllib.request
           from pathlib import Path
 
@@ -34,12 +31,8 @@ jobs:
                   r"name: \"([^\"]+)\".*?url: '([^']+)'", stations.group(1)
               )
 
-          original_html = subprocess.check_output(
-              ["git", "show", "78ef923:index.html"], text=True
-          )
           current_html = Path("index.html").read_text(encoding="utf-8")
-          candidates = station_rows(original_html) + station_rows(current_html)
-          candidates = list(dict.fromkeys(candidates))
+          candidates = station_rows(current_html)
           if not candidates:
               raise SystemExit("No radio streams configured")
 
@@ -78,7 +71,6 @@ jobs:
               else:
                   print(f"OK {name}: {url} [{content_type}]")
           if failed:
-              print(f"{len(candidates) - len(failed)} of {len(candidates)} candidates are reachable mobile audio.")
-          else:
-              print(f"All {len(candidates)} candidates are reachable mobile audio.")
+              raise SystemExit(f"{len(failed)} of {len(candidates)} configured streams failed")
+          print(f"All {len(candidates)} configured streams are reachable mobile audio.")
           PY
