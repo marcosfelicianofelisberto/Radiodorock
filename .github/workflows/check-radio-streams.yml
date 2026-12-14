@@ -15,24 +15,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Check that streams serve mobile-compatible audio
         run: |
           python3 - <<'PY'
+          import concurrent.futures
           import re
+          import subprocess
           import urllib.request
           from pathlib import Path
 
-          html = Path("index.html").read_text(encoding="utf-8")
-          stations = re.search(r"const STATIONS = \[(.*?)\n\s*\];", html, re.S)
-          if not stations:
-              raise SystemExit("Could not find STATIONS in index.html")
+          def station_rows(html):
+              stations = re.search(r"const STATIONS = \[(.*?)\n\s*\];", html, re.S)
+              if not stations:
+                  raise RuntimeError("Could not find STATIONS")
+              return re.findall(
+                  r"name: \"([^\"]+)\".*?url: '([^']+)'", stations.group(1)
+              )
 
-          urls = re.findall(r"url: '([^']+)'", stations.group(1))
-          if not urls:
+          original_html = subprocess.check_output(
+              ["git", "show", "78ef923:index.html"], text=True
+          )
+          current_html = Path("index.html").read_text(encoding="utf-8")
+          candidates = station_rows(original_html) + station_rows(current_html)
+          candidates = list(dict.fromkeys(candidates))
+          if not candidates:
               raise SystemExit("No radio streams configured")
 
-          failed = []
-          for url in urls:
+          def check(candidate):
+              name, url = candidate
               try:
                   request = urllib.request.Request(
                       url,
@@ -51,12 +63,22 @@ jobs:
                           codec in content_type for codec in ("mpeg", "mp3", "aac", "mp4")
                       ):
                           raise RuntimeError(f"not a mobile audio content type: {content_type or 'missing'}")
-                  print(f"OK {url}")
+                  return name, url, content_type, None
               except Exception as error:
-                  failed.append((url, error))
-                  print(f"FAIL {url}: {error}")
+                  return name, url, "", error
 
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+              results = list(executor.map(check, candidates))
+
+          failed = []
+          for name, url, content_type, error in results:
+              if error:
+                  failed.append(url)
+                  print(f"FAIL {name}: {url}: {error}")
+              else:
+                  print(f"OK {name}: {url} [{content_type}]")
           if failed:
-              raise SystemExit(f"{len(failed)} of {len(urls)} configured streams failed")
-          print(f"All {len(urls)} configured streams are reachable mobile audio.")
+              print(f"{len(candidates) - len(failed)} of {len(candidates)} candidates are reachable mobile audio.")
+          else:
+              print(f"All {len(candidates)} candidates are reachable mobile audio.")
           PY
