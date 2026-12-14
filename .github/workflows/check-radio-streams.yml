@@ -21,6 +21,8 @@ jobs:
           import concurrent.futures
           import re
           import urllib.request
+          import urllib.parse
+          import json
           from pathlib import Path
 
           def station_rows(html):
@@ -33,6 +35,22 @@ jobs:
 
           current_html = Path("index.html").read_text(encoding="utf-8")
           candidates = station_rows(current_html)
+          try:
+              query = urllib.parse.urlencode({"tag": "gospel", "limit": 100, "order": "clickcount", "reverse": "true"})
+              with urllib.request.urlopen(
+                  f"https://de1.api.radio-browser.info/json/stations/search?{query}",
+                  timeout=15,
+              ) as response:
+                  discovered = json.loads(response.read().decode("utf-8"))
+              candidates.extend(
+                  (station.get("name", "Gospel"), station["url_resolved"])
+                  for station in discovered
+                  if station.get("url_resolved")
+                  and station.get("codec", "").lower() in ("mp3", "aac", "aac+", "aacp")
+              )
+          except Exception as error:
+              print(f"Gospel discovery unavailable: {error}")
+          candidates = list(dict.fromkeys(candidates))
           if not candidates:
               raise SystemExit("No radio streams configured")
 
