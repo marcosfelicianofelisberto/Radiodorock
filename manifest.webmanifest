@@ -1,7 +1,7 @@
 {
-  "name": "Rock n' Roll FM",
-  "short_name": "Rock FM",
-  "description": "Rádios de rock nacionais e internacionais, ao vivo 24h.",
+  "name": "Rádio online",
+  "short_name": "Rádio online",
+  "description": "Estações de rádio online ao vivo.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
