@@ -394,37 +394,39 @@
     .alphabet-index {
       position: fixed;
       z-index: 6;
-      top: 50%;
-      right: max(4px, env(safe-area-inset-right));
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transform: translateY(-50%);
+      top: 10%;
+      right: max(8px, env(safe-area-inset-right));
+      bottom: 18%;
+      width: 30px;
       touch-action: none;
       user-select: none;
-    }
-
-    .alphabet-index button {
-      display: grid;
-      place-items: center;
-      width: 22px;
-      min-height: 20px;
-      padding: 0;
-      border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--muted);
-      font: 600 0.65rem/1 'Inter', sans-serif;
       cursor: pointer;
     }
 
-    .alphabet-index button:disabled {
-      opacity: 0.3;
+    .alphabet-index::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 4px;
+      border-radius: 999px;
+      background: var(--glass-border);
+      transform: translateX(-50%);
     }
 
-    .alphabet-index button:not(:disabled):active {
+    .alphabet-index::after {
+      content: '';
+      position: absolute;
+      top: var(--index-progress, 0%);
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--text);
+      border-radius: 50%;
       background: var(--accent);
-      color: #fff;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
+      transform: translate(-50%, -50%);
     }
 
     .alphabet-indicator {
@@ -824,7 +826,7 @@
     <footer>Obrigado por ouvir comigo.</footer>
   </div>
 
-  <nav id="alphabet-index" class="alphabet-index" aria-label="Ir para rádios pela letra"></nav>
+  <div id="alphabet-index" class="alphabet-index" role="slider" tabindex="0" aria-label="Navegar pelas rádios" aria-orientation="vertical"></div>
   <div id="alphabet-indicator" class="alphabet-indicator" aria-hidden="true"></div>
 
   <div id="player" class="player glass paused" aria-live="polite">
@@ -934,6 +936,9 @@
       return /^[A-Z]$/.test(firstCharacter) ? firstCharacter : '#';
     };
 
+    let alphabetLetters = [];
+    let alphabetPointerActive = false;
+
     STATIONS.sort((a, b) => stationNameCollator.compare(a.name, b.name));
 
     document.getElementById('station-count').textContent = `${STATIONS.length} rádios ao vivo`;
@@ -982,6 +987,12 @@
       const station = STATIONS.find((item) => !item.card.hidden && stationLetter(item.name) === letter);
       if (!station) return;
       station.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const letterIndex = alphabetLetters.indexOf(letter);
+      alphabetIndex.style.setProperty('--index-progress', `${letterIndex / Math.max(alphabetLetters.length - 1, 1) * 100}%`);
+      alphabetIndex.setAttribute('aria-valuemin', '1');
+      alphabetIndex.setAttribute('aria-valuemax', String(alphabetLetters.length));
+      alphabetIndex.setAttribute('aria-valuenow', String(letterIndex + 1));
+      alphabetIndex.setAttribute('aria-valuetext', letter === '#' ? 'Rádios começando por número' : `Letra ${letter}`);
       clearTimeout(alphabetIndicatorTimeout);
       alphabetIndicator.textContent = letter;
       alphabetIndicator.classList.add('visible');
@@ -991,20 +1002,17 @@
     }
 
     function renderAlphabetIndex() {
-      const letters = [...new Set(STATIONS
+      alphabetLetters = [...new Set(STATIONS
         .filter((station) => !station.card.hidden)
         .map((station) => stationLetter(station.name)))];
-      alphabetIndex.replaceChildren(...letters.map((letter) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = letter;
-        button.setAttribute('aria-label', letter === '#' ? 'Rádios começando por número' : `Rádios com a letra ${letter}`);
-        button.addEventListener('click', (event) => {
-          if (event.detail === 0) jumpToLetter(letter);
-        });
-        return button;
-      }));
-      alphabetIndex.hidden = letters.length < 2;
+      alphabetIndex.hidden = alphabetLetters.length < 2;
+      alphabetIndex.style.setProperty('--index-progress', '0%');
+      alphabetIndex.setAttribute('aria-valuemin', '1');
+      alphabetIndex.setAttribute('aria-valuemax', String(alphabetLetters.length));
+      alphabetIndex.setAttribute('aria-valuenow', '1');
+      if (alphabetLetters.length) {
+        alphabetIndex.setAttribute('aria-valuetext', alphabetLetters[0] === '#' ? 'Rádios começando por número' : `Letra ${alphabetLetters[0]}`);
+      }
     }
 
     function positionAlphabetIndicator(event) {
@@ -1013,20 +1021,24 @@
       alphabetIndicator.style.top = `${top}px`;
     }
 
-    let alphabetPointerActive = false;
+    function jumpToPointerPosition(event) {
+      const { top, height } = alphabetIndex.getBoundingClientRect();
+      const position = Math.max(0, Math.min(1, (event.clientY - top) / height));
+      const letterIndex = Math.round(position * (alphabetLetters.length - 1));
+      jumpToLetter(alphabetLetters[letterIndex]);
+    }
+
     alphabetIndex.addEventListener('pointerdown', (event) => {
-      const button = event.target.closest('button');
-      if (!button) return;
+      if (alphabetLetters.length < 2) return;
       alphabetPointerActive = true;
       alphabetIndex.setPointerCapture(event.pointerId);
       positionAlphabetIndicator(event);
-      jumpToLetter(button.textContent);
+      jumpToPointerPosition(event);
     });
     alphabetIndex.addEventListener('pointermove', (event) => {
       if (!alphabetPointerActive) return;
       positionAlphabetIndicator(event);
-      const button = document.elementFromPoint(event.clientX, event.clientY)?.closest('#alphabet-index button');
-      if (button) jumpToLetter(button.textContent);
+      jumpToPointerPosition(event);
     });
     function endAlphabetPointer() {
       alphabetPointerActive = false;
@@ -1035,6 +1047,18 @@
     }
     alphabetIndex.addEventListener('pointerup', endAlphabetPointer);
     alphabetIndex.addEventListener('pointercancel', endAlphabetPointer);
+    alphabetIndex.addEventListener('keydown', (event) => {
+      if (!alphabetLetters.length) return;
+      const currentIndex = Number(alphabetIndex.getAttribute('aria-valuenow') || 1) - 1;
+      let nextIndex = currentIndex;
+      if (event.key === 'ArrowUp') nextIndex = Math.max(0, currentIndex - 1);
+      else if (event.key === 'ArrowDown') nextIndex = Math.min(alphabetLetters.length - 1, currentIndex + 1);
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = alphabetLetters.length - 1;
+      else return;
+      event.preventDefault();
+      jumpToLetter(alphabetLetters[nextIndex]);
+    });
 
     // Filtro por gênero
     let genreFilter = 'all';
