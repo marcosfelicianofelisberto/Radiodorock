@@ -391,6 +391,66 @@
       gap: 14px;
     }
 
+    .alphabet-index {
+      position: fixed;
+      z-index: 6;
+      top: 50%;
+      right: max(4px, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(-50%);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .alphabet-index button {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      min-height: 20px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font: 600 0.65rem/1 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    .alphabet-index button:disabled {
+      opacity: 0.3;
+    }
+
+    .alphabet-index button:not(:disabled):active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .alphabet-indicator {
+      position: fixed;
+      z-index: 7;
+      top: 50%;
+      right: 38px;
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      border-radius: 50% 50% 0 50%;
+      background: #4b91e8;
+      color: #fff;
+      font-size: 1.25rem;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-50%) scale(0.85);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .alphabet-indicator.visible {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+
     .station {
       position: relative;
       display: flex;
@@ -764,6 +824,8 @@
     <footer>Obrigado por ouvir comigo.</footer>
   </div>
 
+  <nav id="alphabet-index" class="alphabet-index" aria-label="Ir para rádios pela letra"></nav>
+  <div id="alphabet-indicator" class="alphabet-indicator" aria-hidden="true"></div>
 
   <div id="player" class="player glass paused" aria-live="polite">
     <div class="player-art" aria-hidden="true"></div>
@@ -858,8 +920,21 @@
     const volumeInput = document.getElementById('volume');
     const stationsEl = document.getElementById('stations');
     const themeToggle = document.getElementById('theme-toggle');
+    const alphabetIndex = document.getElementById('alphabet-index');
+    const alphabetIndicator = document.getElementById('alphabet-indicator');
 
     let current = null;
+
+    const stationNameCollator = new Intl.Collator('pt-BR', {
+      sensitivity: 'base',
+      numeric: true
+    });
+    const stationLetter = (name) => {
+      const firstCharacter = name.trim().charAt(0).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+      return /^[A-Z]$/.test(firstCharacter) ? firstCharacter : '#';
+    };
+
+    STATIONS.sort((a, b) => stationNameCollator.compare(a.name, b.name));
 
     document.getElementById('station-count').textContent = `${STATIONS.length} rádios ao vivo`;
 
@@ -902,6 +977,65 @@
       stationsEl.appendChild(card);
     });
 
+    let alphabetIndicatorTimeout;
+    function jumpToLetter(letter) {
+      const station = STATIONS.find((item) => !item.card.hidden && stationLetter(item.name) === letter);
+      if (!station) return;
+      station.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      clearTimeout(alphabetIndicatorTimeout);
+      alphabetIndicator.textContent = letter;
+      alphabetIndicator.classList.add('visible');
+      if (!alphabetPointerActive) {
+        alphabetIndicatorTimeout = setTimeout(() => alphabetIndicator.classList.remove('visible'), 700);
+      }
+    }
+
+    function renderAlphabetIndex() {
+      const letters = [...new Set(STATIONS
+        .filter((station) => !station.card.hidden)
+        .map((station) => stationLetter(station.name)))];
+      alphabetIndex.replaceChildren(...letters.map((letter) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = letter;
+        button.setAttribute('aria-label', letter === '#' ? 'Rádios começando por número' : `Rádios com a letra ${letter}`);
+        button.addEventListener('click', (event) => {
+          if (event.detail === 0) jumpToLetter(letter);
+        });
+        return button;
+      }));
+      alphabetIndex.hidden = letters.length < 2;
+    }
+
+    function positionAlphabetIndicator(event) {
+      const verticalPadding = 32;
+      const top = Math.max(verticalPadding, Math.min(window.innerHeight - verticalPadding, event.clientY));
+      alphabetIndicator.style.top = `${top}px`;
+    }
+
+    let alphabetPointerActive = false;
+    alphabetIndex.addEventListener('pointerdown', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      alphabetPointerActive = true;
+      alphabetIndex.setPointerCapture(event.pointerId);
+      positionAlphabetIndicator(event);
+      jumpToLetter(button.textContent);
+    });
+    alphabetIndex.addEventListener('pointermove', (event) => {
+      if (!alphabetPointerActive) return;
+      positionAlphabetIndicator(event);
+      const button = document.elementFromPoint(event.clientX, event.clientY)?.closest('#alphabet-index button');
+      if (button) jumpToLetter(button.textContent);
+    });
+    function endAlphabetPointer() {
+      alphabetPointerActive = false;
+      alphabetIndicator.classList.remove('visible');
+      alphabetIndicator.style.top = '';
+    }
+    alphabetIndex.addEventListener('pointerup', endAlphabetPointer);
+    alphabetIndex.addEventListener('pointercancel', endAlphabetPointer);
+
     // Filtro por gênero
     let genreFilter = 'all';
 
@@ -917,6 +1051,7 @@
         if (!station.card.hidden) visibleCount++;
       });
       document.getElementById('station-count').textContent = `${visibleCount} rádios ao vivo`;
+      renderAlphabetIndex();
     }
 
     document.querySelectorAll('#genre-filters .chip').forEach((chip) => {
@@ -926,6 +1061,8 @@
         applyFilters();
       });
     });
+
+    renderAlphabetIndex();
 
     function setState(text, { live = false, paused = false } = {}) {
       statusEl.textContent = text;
