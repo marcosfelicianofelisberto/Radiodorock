@@ -412,7 +412,7 @@
       height: 14px;
       border: 2px solid var(--text);
       border-radius: 50%;
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--radio-color-primary, var(--accent)), var(--radio-color-secondary, var(--accent)));
       box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
       transform: translate(-50%, -50%);
     }
@@ -427,7 +427,7 @@
       width: 58px;
       height: 58px;
       border-radius: 50% 50% 0 50%;
-      background: #4b91e8;
+      background: linear-gradient(135deg, var(--radio-color-primary, #4b91e8), var(--radio-color-secondary, #4b91e8));
       color: #fff;
       font-size: 1.25rem;
       pointer-events: none;
@@ -974,6 +974,10 @@
       const station = STATIONS.find((item) => !item.card.hidden && stationLetter(item.name) === letter);
       if (!station) return;
       station.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      [alphabetIndex, alphabetIndicator].forEach((element) => {
+        element.style.setProperty('--radio-color-primary', station.c1);
+        element.style.setProperty('--radio-color-secondary', station.c2);
+      });
       const letterIndex = alphabetLetters.indexOf(letter);
       alphabetIndex.style.setProperty('--index-progress', `${letterIndex / Math.max(alphabetLetters.length - 1, 1) * 100}%`);
       alphabetIndex.setAttribute('aria-valuemin', '1');
