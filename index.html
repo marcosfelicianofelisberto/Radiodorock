@@ -970,10 +970,8 @@
     });
 
     let alphabetIndicatorTimeout;
-    function jumpToLetter(letter) {
-      const station = STATIONS.find((item) => !item.card.hidden && stationLetter(item.name) === letter);
-      if (!station) return;
-      station.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    function updateAlphabetSelection(station, showIndicator) {
+      const letter = stationLetter(station.name);
       [alphabetIndex, alphabetIndicator].forEach((element) => {
         element.style.setProperty('--radio-color-primary', station.c1);
         element.style.setProperty('--radio-color-secondary', station.c2);
@@ -984,12 +982,26 @@
       alphabetIndex.setAttribute('aria-valuemax', String(alphabetLetters.length));
       alphabetIndex.setAttribute('aria-valuenow', String(letterIndex + 1));
       alphabetIndex.setAttribute('aria-valuetext', letter === '#' ? 'Rádios começando por número' : `Letra ${letter}`);
-      clearTimeout(alphabetIndicatorTimeout);
       alphabetIndicator.textContent = letter;
-      alphabetIndicator.classList.add('visible');
-      if (!alphabetPointerActive) {
+      if (showIndicator) {
+        clearTimeout(alphabetIndicatorTimeout);
+        if (!alphabetPointerActive) {
+          const track = alphabetIndex.getBoundingClientRect();
+          const progress = letterIndex / Math.max(alphabetLetters.length - 1, 1);
+          alphabetIndicator.style.top = `${track.top + progress * track.height}px`;
+        }
+        alphabetIndicator.classList.add('visible');
+      }
+      if (showIndicator && !alphabetPointerActive) {
         alphabetIndicatorTimeout = setTimeout(() => alphabetIndicator.classList.remove('visible'), 700);
       }
+    }
+
+    function jumpToLetter(letter) {
+      const station = STATIONS.find((item) => !item.card.hidden && stationLetter(item.name) === letter);
+      if (!station) return;
+      updateAlphabetSelection(station, true);
+      station.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function renderAlphabetIndex() {
@@ -1004,6 +1016,18 @@
       if (alphabetLetters.length) {
         alphabetIndex.setAttribute('aria-valuetext', alphabetLetters[0] === '#' ? 'Rádios começando por número' : `Letra ${alphabetLetters[0]}`);
       }
+    }
+
+    function syncAlphabetWithScroll(showIndicator) {
+      const visibleStations = STATIONS.filter((station) => !station.card.hidden);
+      if (!visibleStations.length) return;
+      const markerY = Math.min(window.innerHeight * 0.2, 160);
+      const station = visibleStations.find((item) => {
+        const bounds = item.card.getBoundingClientRect();
+        return bounds.top <= markerY && bounds.bottom >= markerY;
+      }) || visibleStations.find((item) => item.card.getBoundingClientRect().top > markerY)
+        || visibleStations[visibleStations.length - 1];
+      updateAlphabetSelection(station, showIndicator);
     }
 
     function positionAlphabetIndicator(event) {
@@ -1074,10 +1098,22 @@
         document.querySelectorAll('#genre-filters .chip').forEach((item) => item.classList.toggle('active', item === chip));
         genreFilter = chip.dataset.genre;
         applyFilters();
+        syncAlphabetWithScroll(false);
       });
     });
 
     renderAlphabetIndex();
+    syncAlphabetWithScroll(false);
+
+    let scrollUpdateScheduled = false;
+    window.addEventListener('scroll', () => {
+      if (scrollUpdateScheduled) return;
+      scrollUpdateScheduled = true;
+      requestAnimationFrame(() => {
+        scrollUpdateScheduled = false;
+        if (!alphabetPointerActive) syncAlphabetWithScroll(true);
+      });
+    }, { passive: true });
 
     function setState(text, { live = false, paused = false } = {}) {
       statusEl.textContent = text;
