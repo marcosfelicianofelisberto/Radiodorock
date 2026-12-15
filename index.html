@@ -750,7 +750,7 @@
       </div>
     </section>
 
-    <div class="section-title">Estações · A–Z <small id="station-count"></small></div>
+    <div class="section-title">Estações <small id="station-count"></small></div>
     <div class="filters" id="genre-filters" role="tablist" aria-label="Filtrar por gênero">
       <button type="button" class="chip active" data-genre="all">Todas</button>
       <button type="button" class="chip" data-genre="rock">Rock</button>
@@ -860,8 +860,6 @@
     const themeToggle = document.getElementById('theme-toggle');
 
     let current = null;
-
-    STATIONS.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base', numeric: true }));
 
     document.getElementById('station-count').textContent = `${STATIONS.length} rádios ao vivo`;
 
