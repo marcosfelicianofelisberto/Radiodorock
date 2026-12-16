@@ -630,6 +630,7 @@
       border-radius: 999px;
       background: var(--glass-strong);
       z-index: 10;
+      cursor: pointer;
       transform: translateY(160%);
       transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
     }
@@ -1352,7 +1353,7 @@
     <div class="eq-scale"><span>−12 dB</span><span>0 dB</span><span>+12 dB</span></div>
   </section>
 
-  <div id="player" class="player glass paused" aria-live="polite">
+  <div id="player" class="player glass paused" role="button" tabindex="0" aria-label="Abrir rádio atual" aria-live="polite">
     <div class="player-art" aria-hidden="true"></div>
     <div class="player-info">
       <div id="now-playing" class="player-name">—</div>
@@ -1906,6 +1907,12 @@
       if (open) radioScreenClose.focus();
     }
 
+    function openCurrentRadioScreen() {
+      if (!current) return;
+      updateRadioScreen(current);
+      setRadioScreenOpen(true);
+    }
+
     function updateRadioScreen(station) {
       radioScreenTitle.textContent = station.name;
       radioScreenSubtitle.textContent = `${station.genre} · ${station.source}`;
@@ -1964,6 +1971,16 @@
     radioScreenBack.addEventListener('click', () => setRadioScreenOpen(false));
     radioScreenPrev.addEventListener('click', () => navigateRadio(-1));
     radioScreenNext.addEventListener('click', () => navigateRadio(1));
+    player.addEventListener('click', (event) => {
+      if (!current || event.target.closest('button, input, label')) return;
+      openCurrentRadioScreen();
+    });
+    player.addEventListener('keydown', (event) => {
+      if ((event.key === 'Enter' || event.key === ' ') && event.target === player) {
+        event.preventDefault();
+        openCurrentRadioScreen();
+      }
+    });
     radioScreen.addEventListener('touchstart', (event) => {
       if (radioScreen.classList.contains('open') && event.touches.length === 1) {
         swipeStartX = event.touches[0].clientX;
