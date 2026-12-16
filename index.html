@@ -745,6 +745,52 @@
       opacity: .9;
     }
 
+    .radio-screen-preview {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 1;
+      width: min(calc(100% - 48px), 520px);
+      padding: 28px;
+      border: 1px solid color-mix(in srgb, var(--screen-c1) 42%, var(--border));
+      border-radius: 32px;
+      background: linear-gradient(145deg, color-mix(in srgb, var(--screen-c1) 18%, var(--glass-strong)), color-mix(in srgb, var(--screen-c2) 14%, var(--glass-strong)));
+      text-align: center;
+      opacity: .98;
+      pointer-events: none;
+      transform: translate(-50%, -50%) translateX(112%);
+      transition: transform .38s cubic-bezier(.22,.8,.28,1);
+    }
+
+    .radio-screen-preview-art {
+      width: min(52vw, 210px);
+      aspect-ratio: 1;
+      margin: 0 auto 20px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--preview-c1), var(--preview-c2));
+      box-shadow: 0 16px 36px color-mix(in srgb, var(--preview-c1) 35%, transparent);
+    }
+
+    .radio-screen-preview-label {
+      margin: 0 0 8px;
+      color: var(--screen-c1);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .radio-screen-preview-title {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 6vw, 2.2rem);
+    }
+
+    .radio-screen-preview-subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
     .radio-screen.open .radio-screen-card {
       transform: translateY(0) scale(1);
     }
@@ -1239,6 +1285,12 @@
   <div id="alphabet-indicator" class="alphabet-indicator" aria-hidden="true"></div>
 
   <section id="radio-screen" class="radio-screen" aria-hidden="true" aria-labelledby="radio-screen-title">
+    <div id="radio-screen-preview" class="radio-screen-preview" aria-hidden="true">
+      <div id="radio-screen-preview-art" class="radio-screen-preview-art"></div>
+      <p class="radio-screen-preview-label">Próxima rádio</p>
+      <h3 id="radio-screen-preview-title" class="radio-screen-preview-title">—</h3>
+      <p id="radio-screen-preview-subtitle" class="radio-screen-preview-subtitle">—</p>
+    </div>
     <div class="radio-screen-card" role="dialog" aria-modal="true">
       <button id="radio-screen-close" class="radio-screen-close" type="button" aria-label="Fechar tela da rádio">×</button>
       <div id="radio-screen-art" class="radio-screen-art">
@@ -1398,6 +1450,10 @@
     const volumeInput = document.getElementById('volume');
     const radioScreen = document.getElementById('radio-screen');
     const radioScreenCard = radioScreen.querySelector('.radio-screen-card');
+    const radioScreenPreview = document.getElementById('radio-screen-preview');
+    const radioScreenPreviewArt = document.getElementById('radio-screen-preview-art');
+    const radioScreenPreviewTitle = document.getElementById('radio-screen-preview-title');
+    const radioScreenPreviewSubtitle = document.getElementById('radio-screen-preview-subtitle');
     const radioScreenClose = document.getElementById('radio-screen-close');
     const radioScreenTitle = document.getElementById('radio-screen-title');
     const radioScreenSubtitle = document.getElementById('radio-screen-subtitle');
@@ -1848,6 +1904,25 @@
       updateRadioNavigationLabels();
     }
 
+    function getAdjacentStation(direction) {
+      const availableStations = STATIONS.filter((station) => !station.card.hidden);
+      if (!availableStations.length) return null;
+      const currentPosition = Math.max(0, availableStations.indexOf(current));
+      return availableStations[(currentPosition + direction + availableStations.length) % availableStations.length];
+    }
+
+    function updateRadioPreview(station, direction) {
+      if (!station) return;
+      radioScreenPreviewTitle.textContent = station.name;
+      radioScreenPreviewSubtitle.textContent = `${station.genre} · ${station.source}`;
+      radioScreenPreview.style.setProperty('--preview-c1', station.c1);
+      radioScreenPreview.style.setProperty('--preview-c2', station.c2);
+      radioScreenPreview.style.setProperty('--screen-c1', station.c1);
+      radioScreenPreview.style.setProperty('--screen-c2', station.c2);
+      const offset = direction > 0 ? 112 : -112;
+      radioScreenPreview.style.transform = `translate(-50%, -50%) translateX(${offset}%)`;
+    }
+
     function updateRadioNavigationLabels() {
       const availableStations = STATIONS.filter((station) => !station.card.hidden);
       if (!current || !availableStations.length) return;
@@ -1878,16 +1953,55 @@
     radioScreenPrev.addEventListener('click', () => navigateRadio(-1));
     radioScreenNext.addEventListener('click', () => navigateRadio(1));
     radioScreen.addEventListener('touchstart', (event) => {
-      if (radioScreen.classList.contains('open') && event.touches.length === 1) swipeStartX = event.touches[0].clientX;
+      if (radioScreen.classList.contains('open') && event.touches.length === 1) {
+        swipeStartX = event.touches[0].clientX;
+        radioScreenCard.style.transition = 'none';
+        radioScreenPreview.style.transition = 'none';
+      }
+    }, { passive: true });
+    radioScreen.addEventListener('touchmove', (event) => {
+      if (swipeStartX === null || !event.touches.length) return;
+      const distance = event.touches[0].clientX - swipeStartX;
+      if (Math.abs(distance) < 6) return;
+      const direction = distance < 0 ? 1 : -1;
+      const progress = Math.min(Math.abs(distance) / Math.max(window.innerWidth, 1), 1);
+      const previewStation = getAdjacentStation(direction);
+      updateRadioPreview(previewStation, direction);
+      const previewOffset = direction > 0 ? 112 - progress * 112 : -112 + progress * 112;
+      radioScreenCard.style.transform = `translateX(${distance}px) scale(${1 - progress * .035})`;
+      radioScreenPreview.style.transform = `translate(-50%, -50%) translateX(${previewOffset}%)`;
     }, { passive: true });
     radioScreen.addEventListener('touchend', (event) => {
       if (swipeStartX === null || !event.changedTouches.length) return;
       const distance = event.changedTouches[0].clientX - swipeStartX;
       swipeStartX = null;
-      if (Math.abs(distance) < 48) return;
-      navigateRadio(distance < 0 ? 1 : -1);
+      const direction = distance < 0 ? 1 : -1;
+      if (Math.abs(distance) < 48) {
+        radioScreenCard.style.transition = 'transform .25s ease';
+        radioScreenCard.style.transform = '';
+        radioScreenPreview.style.transition = 'transform .25s ease';
+        radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
+        return;
+      }
+      radioScreenCard.style.transition = 'transform .38s cubic-bezier(.22,.8,.28,1)';
+      radioScreenPreview.style.transition = 'transform .38s cubic-bezier(.22,.8,.28,1)';
+      radioScreenCard.style.transform = `translateX(${direction > 0 ? '-110vw' : '110vw'}) scale(.97)`;
+      radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(0)';
+      setTimeout(() => {
+        navigateRadio(direction);
+        radioScreenCard.style.transition = 'none';
+        radioScreenCard.style.transform = '';
+        radioScreenPreview.style.transition = 'none';
+        radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
+      }, 390);
     }, { passive: true });
-    radioScreen.addEventListener('touchcancel', () => { swipeStartX = null; }, { passive: true });
+    radioScreen.addEventListener('touchcancel', () => {
+      swipeStartX = null;
+      radioScreenCard.style.transition = 'transform .25s ease';
+      radioScreenCard.style.transform = '';
+      radioScreenPreview.style.transition = 'transform .25s ease';
+      radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
+    }, { passive: true });
     radioScreen.addEventListener('click', (event) => {
       if (event.target === radioScreen) setRadioScreenOpen(false);
     });
