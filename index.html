@@ -1555,6 +1555,8 @@
     audio.preload = 'none';
     const root = document.documentElement;
     const player = document.getElementById('player');
+    const nowLabel = document.getElementById('now-label');
+    const nowName = document.getElementById('now-name');
     const nowPlaying = document.getElementById('now-playing');
     const statusEl = document.getElementById('player-status');
     const toggleBtn = document.getElementById('toggle-btn');
@@ -2164,6 +2166,8 @@
       root.style.setProperty('--c2', station.c2);
 
       player.classList.add('visible');
+      nowLabel.textContent = 'Tocando agora';
+      nowName.textContent = station.name;
       nowPlaying.textContent = station.name;
       updateRadioScreen(station);
       setRadioScreenOpen(true);
