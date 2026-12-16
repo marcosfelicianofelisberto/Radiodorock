@@ -3,7 +3,7 @@
   "short_name": "Rádio online",
   "description": "Estações de rádio online ao vivo.",
   "lang": "pt-BR",
-  "start_url": "https://marcosfelicianofelisberto.github.io/radioonline/?v=4",
+  "start_url": "https://marcosfelicianofelisberto.github.io/radioonline/?v=5",
   "scope": "https://marcosfelicianofelisberto.github.io/radioonline/",
   "display": "standalone",
   "orientation": "portrait",
