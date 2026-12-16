@@ -852,6 +852,9 @@
 
     .radio-screen-actions {
       display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       justify-content: center;
       margin-top: 22px;
     }
@@ -864,6 +867,17 @@
       background: var(--text);
       color: var(--bg);
       font-weight: 800;
+      cursor: pointer;
+    }
+
+    .radio-screen-back {
+      min-width: 160px;
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -1174,6 +1188,7 @@
       </div>
       <div class="radio-screen-actions">
         <button id="radio-screen-play" class="radio-screen-play" type="button">Ouvir agora</button>
+        <button id="radio-screen-back" class="radio-screen-back" type="button">Voltar para rádios</button>
       </div>
     </div>
   </section>
@@ -1310,6 +1325,7 @@
     const radioScreenSubtitle = document.getElementById('radio-screen-subtitle');
     const radioScreenTrack = document.getElementById('radio-screen-track-name');
     const radioScreenPlay = document.getElementById('radio-screen-play');
+    const radioScreenBack = document.getElementById('radio-screen-back');
     const radioScreenArt = document.getElementById('radio-screen-art');
     const visualizerBars = [...document.querySelectorAll('.visualizer-bar')];
     const eqPanel = document.getElementById('eq-panel');
@@ -1327,6 +1343,7 @@
 
     let current = null;
     let radioScreenHistoryEntry = false;
+    history.replaceState({ radioList: true }, '', `${location.pathname}${location.search}`);
 
     // Equalizador paramétrico de 10 bandas via Web Audio API.
     const EQ_BANDS = [60, 120, 250, 500, 1000, 2000, 4000, 8000, 12000, 16000];
@@ -1723,7 +1740,7 @@
 
     function setRadioScreenOpen(open, { fromHistory = false } = {}) {
       if (open && !radioScreen.classList.contains('open')) {
-        history.pushState({ radioScreen: true }, '', '#radio');
+        history.pushState({ radioScreen: true }, '', `${location.pathname}${location.search}#radio`);
         radioScreenHistoryEntry = true;
       }
       if (!open && radioScreen.classList.contains('open') && radioScreenHistoryEntry && !fromHistory) {
@@ -1747,6 +1764,7 @@
     }
 
     radioScreenClose.addEventListener('click', () => setRadioScreenOpen(false));
+    radioScreenBack.addEventListener('click', () => setRadioScreenOpen(false));
     radioScreen.addEventListener('click', (event) => {
       if (event.target === radioScreen) setRadioScreenOpen(false);
     });
