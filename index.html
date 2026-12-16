@@ -749,6 +749,24 @@
       transform: translateY(0) scale(1);
     }
 
+    .radio-screen-card.station-change-next {
+      animation: stationChangeNext .42s cubic-bezier(.22,.8,.28,1) both;
+    }
+
+    .radio-screen-card.station-change-prev {
+      animation: stationChangePrev .42s cubic-bezier(.22,.8,.28,1) both;
+    }
+
+    @keyframes stationChangeNext {
+      0% { opacity: .25; transform: translateX(34px) scale(.98); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes stationChangePrev {
+      0% { opacity: .25; transform: translateX(-34px) scale(.98); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
     .radio-screen-close {
       position: absolute;
       top: 14px;
@@ -1379,6 +1397,7 @@
     const toggleBtn = document.getElementById('toggle-btn');
     const volumeInput = document.getElementById('volume');
     const radioScreen = document.getElementById('radio-screen');
+    const radioScreenCard = radioScreen.querySelector('.radio-screen-card');
     const radioScreenClose = document.getElementById('radio-screen-close');
     const radioScreenTitle = document.getElementById('radio-screen-title');
     const radioScreenSubtitle = document.getElementById('radio-screen-subtitle');
@@ -1844,7 +1863,14 @@
       if (!availableStations.length) return;
       const currentPosition = Math.max(0, availableStations.indexOf(current));
       const nextPosition = (currentPosition + direction + availableStations.length) % availableStations.length;
-      tocar(STATIONS.indexOf(availableStations[nextPosition]));
+      tocar(STATIONS.indexOf(availableStations[nextPosition]), direction);
+    }
+
+    function animateStationChange(direction) {
+      radioScreenCard.classList.remove('station-change-next', 'station-change-prev');
+      void radioScreenCard.offsetWidth;
+      radioScreenCard.classList.add(direction < 0 ? 'station-change-prev' : 'station-change-next');
+      setTimeout(() => radioScreenCard.classList.remove('station-change-next', 'station-change-prev'), 450);
     }
 
     radioScreenClose.addEventListener('click', () => setRadioScreenOpen(false));
@@ -1883,8 +1909,9 @@
       if (radioScreen.classList.contains('open')) setRadioScreenOpen(false, { fromHistory: true });
     });
 
-    function tocar(index) {
+    function tocar(index, transitionDirection = 0) {
       const station = STATIONS[index];
+      const changingStation = current && current !== station;
 
       if (current) current.card.classList.remove('active', 'playing');
       current = station;
@@ -1898,6 +1925,7 @@
       nowPlaying.textContent = station.name;
       updateRadioScreen(station);
       setRadioScreenOpen(true);
+      if (changingStation) animateStationChange(transitionDirection);
       setState('Conectando...');
       startStation(station.url);
     }
