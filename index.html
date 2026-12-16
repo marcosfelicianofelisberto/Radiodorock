@@ -933,6 +933,67 @@
       cursor: pointer;
     }
 
+    .radio-screen-lock {
+      min-width: 160px;
+      padding: 12px 18px;
+      border: 1px solid color-mix(in srgb, var(--screen-c2) 44%, var(--border));
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--screen-c2) 12%, transparent);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .radio-lock-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 32px;
+      background: linear-gradient(145deg, color-mix(in srgb, var(--screen-c1) 22%, var(--bg)), color-mix(in srgb, var(--screen-c2) 22%, var(--bg)));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .2s ease, visibility .2s ease;
+    }
+
+    .radio-screen.locked .radio-lock-overlay {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .radio-lock-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 190px;
+      padding: 24px 18px;
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: 24px;
+      background: rgba(0,0,0,.2);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .radio-lock-icon {
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+
+    .radio-lock-hint {
+      font-size: .78rem;
+      font-weight: 500;
+      opacity: .8;
+    }
+
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
@@ -1220,6 +1281,13 @@
   <section id="radio-screen" class="radio-screen" aria-hidden="true" aria-labelledby="radio-screen-title">
     <div class="radio-screen-card" role="dialog" aria-modal="true">
       <button id="radio-screen-close" class="radio-screen-close" type="button" aria-label="Fechar tela da rádio">×</button>
+      <div id="radio-lock-overlay" class="radio-lock-overlay" aria-hidden="true">
+        <button id="radio-lock-button" class="radio-lock-button" type="button" aria-label="Pressione e segure para desbloquear">
+          <span class="radio-lock-icon">🔒</span>
+          <span>Controles bloqueados</span>
+          <span class="radio-lock-hint">Pressione e segure para desbloquear</span>
+        </button>
+      </div>
       <div id="radio-screen-art" class="radio-screen-art">
         <div class="radio-screen-nav" aria-label="Trocar de rádio">
           <button id="radio-screen-prev" class="radio-screen-nav-button" type="button" aria-label="Rádio anterior">‹</button>
@@ -1245,6 +1313,7 @@
       <div class="radio-screen-actions">
         <button id="radio-screen-play" class="radio-screen-play" type="button">Ouvir agora</button>
         <button id="radio-screen-back" class="radio-screen-back" type="button">Voltar para rádios</button>
+        <button id="radio-screen-lock" class="radio-screen-lock" type="button">🔒 Bloquear controles</button>
       </div>
     </div>
   </section>
@@ -1382,6 +1451,9 @@
     const radioScreenTrack = document.getElementById('radio-screen-track-name');
     const radioScreenPlay = document.getElementById('radio-screen-play');
     const radioScreenBack = document.getElementById('radio-screen-back');
+    const radioScreenLock = document.getElementById('radio-screen-lock');
+    const radioLockOverlay = document.getElementById('radio-lock-overlay');
+    const radioLockButton = document.getElementById('radio-lock-button');
     const radioScreenPrev = document.getElementById('radio-screen-prev');
     const radioScreenNext = document.getElementById('radio-screen-next');
     const radioScreenArt = document.getElementById('radio-screen-art');
@@ -1401,6 +1473,8 @@
 
     let current = null;
     let radioScreenHistoryEntry = false;
+    let controlsLocked = false;
+    let unlockTimer = null;
     history.replaceState({ radioList: true }, '', `${location.pathname}${location.search}`);
 
     // Equalizador paramétrico de 10 bandas via Web Audio API.
@@ -1810,8 +1884,18 @@
       radioScreen.classList.toggle('open', open);
       radioScreen.setAttribute('aria-hidden', String(!open));
       document.body.classList.toggle('screen-open', open);
-      if (!open) radioScreenHistoryEntry = false;
+      if (!open) {
+        radioScreenHistoryEntry = false;
+        setControlsLocked(false);
+      }
       if (open) radioScreenClose.focus();
+    }
+
+    function setControlsLocked(locked) {
+      controlsLocked = locked;
+      radioScreen.classList.toggle('locked', locked);
+      radioLockOverlay.setAttribute('aria-hidden', String(!locked));
+      radioScreenLock.textContent = locked ? '🔒 Controles bloqueados' : '🔒 Bloquear controles';
     }
 
     function updateRadioScreen(station) {
@@ -1843,8 +1927,17 @@
 
     radioScreenClose.addEventListener('click', () => setRadioScreenOpen(false));
     radioScreenBack.addEventListener('click', () => setRadioScreenOpen(false));
+    radioScreenLock.addEventListener('click', () => setControlsLocked(true));
     radioScreenPrev.addEventListener('click', () => navigateRadio(-1));
     radioScreenNext.addEventListener('click', () => navigateRadio(1));
+    radioLockButton.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      clearTimeout(unlockTimer);
+      unlockTimer = setTimeout(() => setControlsLocked(false), 1000);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((eventName) => {
+      radioLockButton.addEventListener(eventName, () => clearTimeout(unlockTimer));
+    });
     radioScreen.addEventListener('click', (event) => {
       if (event.target === radioScreen) setRadioScreenOpen(false);
     });
