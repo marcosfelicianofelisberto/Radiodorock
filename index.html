@@ -1547,7 +1547,9 @@
       { category: 'reggae', genre: "Reggae · Roots · Dancehall", name: "Party Vibe Reggae", source: "Reggae online", c1: '#16a34a', c2: '#f97316', url: 'https://stream.rcast.net/254032' },
       { category: 'reggae', genre: "Reggae", name: "Tropicana", source: "Tropical Radio", c1: '#eab308', c2: '#22c55e', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/TROPICANAAAC.aac?dist=onlineradiobox' },
       { category: 'megafunk', genre: "Mega Funk", name: "Web Rádio Mega Funk", source: "Zeno.FM · Brasil", c1: '#f43f5e', c2: '#7c3aed', url: 'https://stream.zeno.fm/r32w0b3s1p8uv' },
-      { category: 'megafunk', genre: "Mega Funk", name: "DJ R1CK · Estação Mega Funk", source: "Zeno.FM · Brasil", c1: '#f97316', c2: '#dc2626', url: 'https://stream.zeno.fm/357hnsg6hfhvv' }
+      { category: 'megafunk', genre: "Mega Funk", name: "DJ R1CK · Estação Mega Funk", source: "Zeno.FM · Brasil", c1: '#f97316', c2: '#dc2626', url: 'https://stream.zeno.fm/357hnsg6hfhvv' },
+      { category: 'megafunk', genre: "Mega Funk · Fonte externa", name: "Rádio Mega Funk Capixaba", source: "SoundCloud · Cariacica", c1: '#06b6d4', c2: '#2563eb', externalUrl: 'https://soundcloud.com/radiomegafunkcapixaba' },
+      { category: 'megafunk', genre: "Mega Funk · Fonte externa", name: "Radio Mega Funk", source: "Sua Rádio Online · YouTube", c1: '#a855f7', c2: '#ec4899', externalUrl: 'https://www.suaradioonline.com/radios/radio-mega-funk' }
     ];
 
     const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>';
@@ -1797,7 +1799,7 @@
       card.className = 'station glass';
       card.style.setProperty('--c1', station.c1);
       card.style.setProperty('--c2', station.c2);
-      card.setAttribute('aria-label', `Ouvir ${station.name}`);
+      card.setAttribute('aria-label', station.externalUrl ? `Abrir ${station.name}` : `Ouvir ${station.name}`);
       card.innerHTML = `
         <span class="station-top">
           <span class="station-tag">${station.genre}</span>
@@ -1809,7 +1811,13 @@
           <span class="station-source">${station.source}</span>
         </span>
       `;
-      card.addEventListener('click', () => tocar(index));
+      card.addEventListener('click', () => {
+        if (station.externalUrl) {
+          window.open(station.externalUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        tocar(index);
+      });
       station.card = card;
       stationsEl.appendChild(card);
     });
@@ -1864,7 +1872,7 @@
     }
 
     function syncAlphabetWithScroll(showIndicator) {
-      const visibleStations = STATIONS.filter((station) => !station.card.hidden);
+      const visibleStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl);
       if (!visibleStations.length) return;
       const markerY = Math.min(window.innerHeight * 0.2, 160);
       const station = visibleStations.find((item) => {
@@ -2027,7 +2035,7 @@
     }
 
     function getAdjacentStation(direction) {
-      const availableStations = STATIONS.filter((station) => !station.card.hidden);
+      const availableStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl);
       if (!availableStations.length) return null;
       const currentPosition = Math.max(0, availableStations.indexOf(current));
       return availableStations[(currentPosition + direction + availableStations.length) % availableStations.length];
@@ -2047,7 +2055,7 @@
     }
 
     function updateRadioNavigationLabels() {
-      const availableStations = STATIONS.filter((station) => !station.card.hidden);
+      const availableStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl);
       if (!current || !availableStations.length) return;
       const currentPosition = availableStations.indexOf(current);
       const previous = availableStations[(currentPosition - 1 + availableStations.length) % availableStations.length];
@@ -2057,7 +2065,7 @@
     }
 
     function navigateRadio(direction, animate = true) {
-      const availableStations = STATIONS.filter((station) => !station.card.hidden);
+      const availableStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl);
       if (!availableStations.length) return;
       const currentPosition = Math.max(0, availableStations.indexOf(current));
       const nextPosition = (currentPosition + direction + availableStations.length) % availableStations.length;
