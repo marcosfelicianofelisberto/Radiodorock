@@ -172,6 +172,28 @@
       height: 19px;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eq-header-toggle {
+      width: auto;
+      padding: 0 12px;
+      gap: 7px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .eq-header-toggle svg { width: 17px; height: 17px; }
+
+    @media (max-width: 560px) {
+      .eq-header-toggle { width: 42px; padding: 0; }
+      .eq-header-toggle .eq-header-label { display: none; }
+    }
+
     .theme-toggle .icon-sun { display: none; }
     [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
     [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
@@ -905,7 +927,11 @@
   <div class="container">
     <header class="glass">
       <div class="brand"><span class="brand-logo">📻</span>Rádio online</div>
-      <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Alternar tema claro ou escuro">
+      <div class="header-actions">
+        <button id="eq-header-toggle" class="icon-btn eq-header-toggle" type="button" aria-label="Abrir equalizador profissional" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg><span class="eq-header-label">EQ</span>
+        </button>
+        <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Alternar tema claro ou escuro">
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
       </button>
@@ -1082,6 +1108,7 @@
     const volumeInput = document.getElementById('volume');
     const eqPanel = document.getElementById('eq-panel');
     const eqToggle = document.getElementById('eq-toggle');
+    const eqHeaderToggle = document.getElementById('eq-header-toggle');
     const eqClose = document.getElementById('eq-close');
     const eqEnabled = document.getElementById('eq-enabled');
     const eqPreset = document.getElementById('eq-preset');
@@ -1228,14 +1255,15 @@
       eqPreset.value = savedEqualizer.preset || 'flat';
       applyEqualizer(savedEqualizer.values || EQ_PRESETS.flat);
     }
-    eqToggle.addEventListener('click', () => {
-      const open = eqPanel.classList.toggle('open');
+    function setEqualizerPanelOpen(open) {
+      eqPanel.classList.toggle('open', open);
       eqToggle.setAttribute('aria-expanded', String(open));
-    });
-    eqClose.addEventListener('click', () => {
-      eqPanel.classList.remove('open');
-      eqToggle.setAttribute('aria-expanded', 'false');
-    });
+      eqHeaderToggle.setAttribute('aria-expanded', String(open));
+    }
+
+    eqToggle.addEventListener('click', () => setEqualizerPanelOpen(!eqPanel.classList.contains('open')));
+    eqHeaderToggle.addEventListener('click', () => setEqualizerPanelOpen(!eqPanel.classList.contains('open')));
+    eqClose.addEventListener('click', () => setEqualizerPanelOpen(false));
     eqEnabled.addEventListener('change', toggleEqualizer);
     eqPreset.addEventListener('change', () => {
       if (EQ_PRESETS[eqPreset.value]) applyEqualizer(EQ_PRESETS[eqPreset.value]);
