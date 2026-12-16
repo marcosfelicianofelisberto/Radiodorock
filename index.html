@@ -756,7 +756,7 @@
       border-radius: 32px;
       background: linear-gradient(145deg, color-mix(in srgb, var(--screen-c1) 18%, var(--glass-strong)), color-mix(in srgb, var(--screen-c2) 14%, var(--glass-strong)));
       text-align: center;
-      opacity: .98;
+      opacity: 0;
       pointer-events: none;
       transform: translate(-50%, -50%) translateX(112%);
       transition: transform .38s cubic-bezier(.22,.8,.28,1);
@@ -1957,6 +1957,7 @@
         swipeStartX = event.touches[0].clientX;
         radioScreenCard.style.transition = 'none';
         radioScreenPreview.style.transition = 'none';
+        radioScreenPreview.style.opacity = '0';
       }
     }, { passive: true });
     radioScreen.addEventListener('touchmove', (event) => {
@@ -1967,6 +1968,7 @@
       const progress = Math.min(Math.abs(distance) / Math.max(window.innerWidth, 1), 1);
       const previewStation = getAdjacentStation(direction);
       updateRadioPreview(previewStation, direction);
+      radioScreenPreview.style.opacity = '1';
       const previewOffset = direction > 0 ? 112 - progress * 112 : -112 + progress * 112;
       radioScreenCard.style.transform = `translateX(${distance}px) scale(${1 - progress * .035})`;
       radioScreenPreview.style.transform = `translate(-50%, -50%) translateX(${previewOffset}%)`;
@@ -1981,6 +1983,7 @@
         radioScreenCard.style.transform = '';
         radioScreenPreview.style.transition = 'transform .25s ease';
         radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
+        radioScreenPreview.style.opacity = '0';
         return;
       }
       radioScreenCard.style.transition = 'transform .38s cubic-bezier(.22,.8,.28,1)';
@@ -1993,6 +1996,7 @@
         radioScreenCard.style.transform = '';
         radioScreenPreview.style.transition = 'none';
         radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
+        radioScreenPreview.style.opacity = '0';
       }, 390);
     }, { passive: true });
     radioScreen.addEventListener('touchcancel', () => {
@@ -2001,6 +2005,7 @@
       radioScreenCard.style.transform = '';
       radioScreenPreview.style.transition = 'transform .25s ease';
       radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
+      radioScreenPreview.style.opacity = '0';
     }, { passive: true });
     radioScreen.addEventListener('click', (event) => {
       if (event.target === radioScreen) setRadioScreenOpen(false);
