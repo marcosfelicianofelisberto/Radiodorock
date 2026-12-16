@@ -772,6 +772,7 @@
       aspect-ratio: 1;
       margin: 4px auto 24px;
       border-radius: 28px;
+      touch-action: pan-y;
       border: 1px solid color-mix(in srgb, var(--screen-c1) 58%, var(--screen-c2));
       background: radial-gradient(circle at center, var(--bg) 0 10%, transparent 11%),
         repeating-radial-gradient(circle at center, rgba(255,255,255,.18) 0 2px, transparent 3px 12px),
@@ -784,9 +785,9 @@
       inset: 0;
       z-index: 5;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      padding: 0 10px;
+      padding: 0 10px 18px;
       pointer-events: none;
     }
 
@@ -804,6 +805,7 @@
       cursor: pointer;
       pointer-events: auto;
       backdrop-filter: blur(8px);
+      touch-action: manipulation;
       box-shadow: 0 4px 16px rgba(0,0,0,.35);
       transition: transform .2s ease, background .2s ease;
     }
@@ -1401,6 +1403,7 @@
 
     let current = null;
     let radioScreenHistoryEntry = false;
+    let swipeStartX = null;
     history.replaceState({ radioList: true }, '', `${location.pathname}${location.search}`);
 
     // Equalizador paramétrico de 10 bandas via Web Audio API.
@@ -1847,6 +1850,16 @@
     radioScreenBack.addEventListener('click', () => setRadioScreenOpen(false));
     radioScreenPrev.addEventListener('click', () => navigateRadio(-1));
     radioScreenNext.addEventListener('click', () => navigateRadio(1));
+    radioScreenArt.addEventListener('touchstart', (event) => {
+      if (event.touches.length === 1) swipeStartX = event.touches[0].clientX;
+    }, { passive: true });
+    radioScreenArt.addEventListener('touchend', (event) => {
+      if (swipeStartX === null || !event.changedTouches.length) return;
+      const distance = event.changedTouches[0].clientX - swipeStartX;
+      swipeStartX = null;
+      if (Math.abs(distance) < 48) return;
+      navigateRadio(distance < 0 ? 1 : -1);
+    }, { passive: true });
     radioScreen.addEventListener('click', (event) => {
       if (event.target === radioScreen) setRadioScreenOpen(false);
     });
