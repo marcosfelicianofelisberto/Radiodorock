@@ -1326,6 +1326,7 @@
     const alphabetIndicator = document.getElementById('alphabet-indicator');
 
     let current = null;
+    let radioScreenHistoryEntry = false;
 
     // Equalizador paramétrico de 10 bandas via Web Audio API.
     const EQ_BANDS = [60, 120, 250, 500, 1000, 2000, 4000, 8000, 12000, 16000];
@@ -1720,10 +1721,20 @@
       visualizerBars.forEach((bar) => { bar.style.height = ''; });
     }
 
-    function setRadioScreenOpen(open) {
+    function setRadioScreenOpen(open, { fromHistory = false } = {}) {
+      if (open && !radioScreen.classList.contains('open')) {
+        history.pushState({ radioScreen: true }, '', '#radio');
+        radioScreenHistoryEntry = true;
+      }
+      if (!open && radioScreen.classList.contains('open') && radioScreenHistoryEntry && !fromHistory) {
+        radioScreenHistoryEntry = false;
+        history.back();
+        return;
+      }
       radioScreen.classList.toggle('open', open);
       radioScreen.setAttribute('aria-hidden', String(!open));
       document.body.classList.toggle('screen-open', open);
+      if (!open) radioScreenHistoryEntry = false;
       if (open) radioScreenClose.focus();
     }
 
@@ -1750,6 +1761,9 @@
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && radioScreen.classList.contains('open')) setRadioScreenOpen(false);
+    });
+    window.addEventListener('popstate', () => {
+      if (radioScreen.classList.contains('open')) setRadioScreenOpen(false, { fromHistory: true });
     });
 
     function tocar(index) {
