@@ -1945,12 +1945,12 @@
       radioScreenNext.setAttribute('aria-label', `Próxima rádio: ${next.name}`);
     }
 
-    function navigateRadio(direction) {
+    function navigateRadio(direction, animate = true) {
       const availableStations = STATIONS.filter((station) => !station.card.hidden);
       if (!availableStations.length) return;
       const currentPosition = Math.max(0, availableStations.indexOf(current));
       const nextPosition = (currentPosition + direction + availableStations.length) % availableStations.length;
-      tocar(STATIONS.indexOf(availableStations[nextPosition]), direction);
+      tocar(STATIONS.indexOf(availableStations[nextPosition]), direction, animate);
     }
 
     function animateStationChange(direction) {
@@ -1998,18 +1998,12 @@
         radioScreenPreview.style.opacity = '0';
         return;
       }
-      radioScreenCard.style.transition = 'transform .38s cubic-bezier(.22,.8,.28,1)';
-      radioScreenPreview.style.transition = 'transform .38s cubic-bezier(.22,.8,.28,1)';
-      radioScreenCard.style.transform = `translateX(${direction > 0 ? '-110vw' : '110vw'}) scale(.97)`;
-      radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(0)';
-      setTimeout(() => {
-        navigateRadio(direction);
-        radioScreenCard.style.transition = 'none';
-        radioScreenCard.style.transform = '';
-        radioScreenPreview.style.transition = 'none';
-        radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
-        radioScreenPreview.style.opacity = '0';
-      }, 390);
+      navigateRadio(direction, false);
+      radioScreenCard.style.transition = 'none';
+      radioScreenCard.style.transform = '';
+      radioScreenPreview.style.transition = 'none';
+      radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
+      radioScreenPreview.style.opacity = '0';
     }, { passive: true });
     radioScreen.addEventListener('touchcancel', () => {
       swipeStartX = null;
@@ -2040,7 +2034,7 @@
       if (radioScreen.classList.contains('open')) setRadioScreenOpen(false, { fromHistory: true });
     });
 
-    function tocar(index, transitionDirection = 0) {
+    function tocar(index, transitionDirection = 0, animate = true) {
       const station = STATIONS[index];
       const changingStation = current && current !== station;
 
@@ -2056,7 +2050,7 @@
       nowPlaying.textContent = station.name;
       updateRadioScreen(station);
       setRadioScreenOpen(true);
-      if (changingStation) animateStationChange(transitionDirection);
+      if (changingStation && animate) animateStationChange(transitionDirection);
       setState('Conectando...');
       startStation(station.url);
     }
