@@ -749,6 +749,10 @@
     }
 
     .radio-screen-art {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: min(68vw, 270px);
       aspect-ratio: 1;
       margin: 4px auto 24px;
@@ -757,6 +761,46 @@
         repeating-radial-gradient(circle at center, rgba(255,255,255,.18) 0 2px, transparent 3px 12px),
         linear-gradient(135deg, var(--c1, #ff3d5a), var(--c2, #a855f7));
       box-shadow: 0 18px 45px color-mix(in srgb, var(--c1, #ff3d5a) 35%, transparent);
+    }
+
+    .radio-screen-visualizer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 76%;
+      height: 44%;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 22px;
+      background: rgba(0,0,0,.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .visualizer-bar {
+      width: 8%;
+      min-height: 12px;
+      height: 24%;
+      border-radius: 999px;
+      background: var(--text);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--text) 65%, transparent);
+      transform-origin: center;
+      transition: height 80ms ease-out;
+    }
+
+    .radio-screen-art.is-playing .visualizer-bar {
+      animation: visualizerFallback 680ms ease-in-out infinite alternate;
+      animation-delay: var(--bar-delay);
+    }
+
+    .radio-screen-art:not(.is-playing) .visualizer-bar {
+      height: 12%;
+      animation-play-state: paused;
+    }
+
+    @keyframes visualizerFallback {
+      from { height: 18%; }
+      to { height: 82%; }
     }
 
     .radio-screen-eyebrow {
@@ -1110,7 +1154,17 @@
   <section id="radio-screen" class="radio-screen" aria-hidden="true" aria-labelledby="radio-screen-title">
     <div class="radio-screen-card" role="dialog" aria-modal="true">
       <button id="radio-screen-close" class="radio-screen-close" type="button" aria-label="Fechar tela da rádio">×</button>
-      <div id="radio-screen-art" class="radio-screen-art" aria-hidden="true"></div>
+      <div id="radio-screen-art" class="radio-screen-art" aria-hidden="true">
+        <div class="radio-screen-visualizer" aria-label="Equalizador acompanhando o áudio">
+          <span class="visualizer-bar" style="--bar-delay: -80ms"></span>
+          <span class="visualizer-bar" style="--bar-delay: -240ms"></span>
+          <span class="visualizer-bar" style="--bar-delay: -420ms"></span>
+          <span class="visualizer-bar" style="--bar-delay: -160ms"></span>
+          <span class="visualizer-bar" style="--bar-delay: -520ms"></span>
+          <span class="visualizer-bar" style="--bar-delay: -300ms"></span>
+          <span class="visualizer-bar" style="--bar-delay: -620ms"></span>
+        </div>
+      </div>
       <p class="radio-screen-eyebrow">Rádio ao vivo</p>
       <h2 id="radio-screen-title" class="radio-screen-title">Escolha uma rádio</h2>
       <p id="radio-screen-subtitle" class="radio-screen-subtitle">Pronta para tocar</p>
@@ -1256,6 +1310,8 @@
     const radioScreenSubtitle = document.getElementById('radio-screen-subtitle');
     const radioScreenTrack = document.getElementById('radio-screen-track-name');
     const radioScreenPlay = document.getElementById('radio-screen-play');
+    const radioScreenArt = document.getElementById('radio-screen-art');
+    const visualizerBars = [...document.querySelectorAll('.visualizer-bar')];
     const eqPanel = document.getElementById('eq-panel');
     const eqToggle = document.getElementById('eq-toggle');
     const eqHeaderToggle = document.getElementById('eq-header-toggle');
@@ -1282,6 +1338,9 @@
     };
     let audioContext = null;
     let audioSource = null;
+    let visualizerAnalyser = null;
+    let visualizerData = null;
+    let visualizerFrame = null;
     let eqFilters = [];
     let eqGraphReady = false;
 
@@ -1330,8 +1389,12 @@
           filter.gain.value = 0;
           return filter;
         });
+        visualizerAnalyser = audioContext.createAnalyser();
+        visualizerAnalyser.fftSize = 64;
+        visualizerData = new Uint8Array(visualizerAnalyser.frequencyBinCount);
         audioSource.connect(eqFilters[0]);
-        eqFilters.forEach((filter, index) => filter.connect(eqFilters[index + 1] || audioContext.destination));
+        eqFilters.forEach((filter, index) => filter.connect(eqFilters[index + 1] || visualizerAnalyser));
+        visualizerAnalyser.connect(audioContext.destination);
         eqGraphReady = true;
         return true;
       } catch (error) {
@@ -1632,6 +1695,29 @@
       document.body.classList.toggle('is-playing', live);
       if (current) current.card.classList.toggle('playing', live);
       if (radioScreenPlay && current) radioScreenPlay.textContent = live ? 'Pausar rádio' : 'Ouvir agora';
+      radioScreenArt.classList.toggle('is-playing', live);
+      if (live) startVisualizer();
+      else stopVisualizer();
+    }
+
+    function startVisualizer() {
+      if (visualizerFrame) return;
+      const drawVisualizer = () => {
+        visualizerFrame = requestAnimationFrame(drawVisualizer);
+        if (!visualizerAnalyser || !visualizerData) return;
+        visualizerAnalyser.getByteFrequencyData(visualizerData);
+        visualizerBars.forEach((bar, index) => {
+          const sample = visualizerData[Math.min(index * 2, visualizerData.length - 1)] || 0;
+          bar.style.height = `${Math.max(14, Math.round(sample / 255 * 88))}%`;
+        });
+      };
+      drawVisualizer();
+    }
+
+    function stopVisualizer() {
+      if (visualizerFrame) cancelAnimationFrame(visualizerFrame);
+      visualizerFrame = null;
+      visualizerBars.forEach((bar) => { bar.style.height = ''; });
     }
 
     function setRadioScreenOpen(open) {
