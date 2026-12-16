@@ -767,7 +767,9 @@
       aspect-ratio: 1;
       margin: 0 auto 20px;
       border-radius: 24px;
-      background: linear-gradient(135deg, var(--preview-c1), var(--preview-c2));
+      background: radial-gradient(circle at center, rgba(20,12,30,.6) 0 14%, transparent 15%),
+        repeating-radial-gradient(circle at center, rgba(255,255,255,.18) 0 2px, transparent 3px 12px),
+        linear-gradient(135deg, var(--preview-c1), var(--preview-c2));
       box-shadow: 0 16px 36px color-mix(in srgb, var(--preview-c1) 35%, transparent);
     }
 
@@ -1287,9 +1289,17 @@
   <section id="radio-screen" class="radio-screen" aria-hidden="true" aria-labelledby="radio-screen-title">
     <div id="radio-screen-preview" class="radio-screen-preview" aria-hidden="true">
       <div id="radio-screen-preview-art" class="radio-screen-preview-art"></div>
-      <p class="radio-screen-preview-label">Próxima rádio</p>
+      <p class="radio-screen-preview-label">Rádio ao vivo</p>
       <h3 id="radio-screen-preview-title" class="radio-screen-preview-title">—</h3>
       <p id="radio-screen-preview-subtitle" class="radio-screen-preview-subtitle">—</p>
+      <div class="radio-screen-track">
+        <span class="radio-screen-track-label">Tocando agora</span>
+        <span id="radio-screen-preview-track" class="radio-screen-track-name">Transmissão ao vivo</span>
+      </div>
+      <div class="radio-screen-actions">
+        <span class="radio-screen-play">Ouvir agora</span>
+        <span class="radio-screen-back">Voltar para rádios</span>
+      </div>
     </div>
     <div class="radio-screen-card" role="dialog" aria-modal="true">
       <button id="radio-screen-close" class="radio-screen-close" type="button" aria-label="Fechar tela da rádio">×</button>
@@ -1454,6 +1464,7 @@
     const radioScreenPreviewArt = document.getElementById('radio-screen-preview-art');
     const radioScreenPreviewTitle = document.getElementById('radio-screen-preview-title');
     const radioScreenPreviewSubtitle = document.getElementById('radio-screen-preview-subtitle');
+    const radioScreenPreviewTrack = document.getElementById('radio-screen-preview-track');
     const radioScreenClose = document.getElementById('radio-screen-close');
     const radioScreenTitle = document.getElementById('radio-screen-title');
     const radioScreenSubtitle = document.getElementById('radio-screen-subtitle');
@@ -1915,6 +1926,7 @@
       if (!station) return;
       radioScreenPreviewTitle.textContent = station.name;
       radioScreenPreviewSubtitle.textContent = `${station.genre} · ${station.source}`;
+      radioScreenPreviewTrack.textContent = `Transmissão ao vivo · ${station.name}`;
       radioScreenPreview.style.setProperty('--preview-c1', station.c1);
       radioScreenPreview.style.setProperty('--preview-c2', station.c2);
       radioScreenPreview.style.setProperty('--screen-c1', station.c1);
