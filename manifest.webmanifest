@@ -3,7 +3,7 @@
   "short_name": "Rádio online",
   "description": "Estações de rádio online ao vivo.",
   "lang": "pt-BR",
-  "start_url": "./",
+  "start_url": "./?v=2",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
