@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Rádio online</title>
-  <meta name="theme-color" content="#07070b">
+  <meta name="theme-color" content="#f3f2f7">
   <link rel="manifest" href="manifest.webmanifest?v=radio-online">
   <link rel="icon" type="image/png" href="icon-vinyl-192.png">
   <link rel="apple-touch-icon" href="icon-vinyl-192.png">
@@ -12,11 +12,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
-    // Aplica o tema salvo antes de desenhar a página (evita "piscar")
+    // Começa no tema claro; uma escolha manual anterior continua sendo respeitada.
     (function () {
       const saved = localStorage.getItem('theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.dataset.theme = saved || 'light';
     })();
   </script>
   <style>
