@@ -694,6 +694,135 @@
       animation: pulse 1.6s ease-in-out infinite;
     }
 
+    /* Tela dedicada da rádio */
+    .radio-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(18px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .radio-screen.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .radio-screen-card {
+      position: relative;
+      width: min(100%, 520px);
+      padding: 28px;
+      border-radius: 32px;
+      text-align: center;
+      background: var(--glass-strong);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      transform: translateY(16px) scale(0.98);
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    .radio-screen.open .radio-screen-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .radio-screen-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--glass);
+      color: var(--text);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .radio-screen-art {
+      width: min(68vw, 270px);
+      aspect-ratio: 1;
+      margin: 4px auto 24px;
+      border-radius: 28px;
+      background: radial-gradient(circle at center, var(--bg) 0 10%, transparent 11%),
+        repeating-radial-gradient(circle at center, rgba(255,255,255,.18) 0 2px, transparent 3px 12px),
+        linear-gradient(135deg, var(--c1, #ff3d5a), var(--c2, #a855f7));
+      box-shadow: 0 18px 45px color-mix(in srgb, var(--c1, #ff3d5a) 35%, transparent);
+    }
+
+    .radio-screen-eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .radio-screen-title {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 7vw, 2.7rem);
+      line-height: 1.05;
+    }
+
+    .radio-screen-subtitle {
+      margin: 10px 0 22px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .radio-screen-track {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255,255,255,.05);
+    }
+
+    .radio-screen-track-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .radio-screen-track-name {
+      display: block;
+      overflow: hidden;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .radio-screen-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .radio-screen-play {
+      min-width: 160px;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
@@ -978,6 +1107,23 @@
   <div id="alphabet-index" class="alphabet-index" role="slider" tabindex="0" aria-label="Navegar pelas rádios" aria-orientation="vertical"></div>
   <div id="alphabet-indicator" class="alphabet-indicator" aria-hidden="true"></div>
 
+  <section id="radio-screen" class="radio-screen" aria-hidden="true" aria-labelledby="radio-screen-title">
+    <div class="radio-screen-card" role="dialog" aria-modal="true">
+      <button id="radio-screen-close" class="radio-screen-close" type="button" aria-label="Fechar tela da rádio">×</button>
+      <div id="radio-screen-art" class="radio-screen-art" aria-hidden="true"></div>
+      <p class="radio-screen-eyebrow">Rádio ao vivo</p>
+      <h2 id="radio-screen-title" class="radio-screen-title">Escolha uma rádio</h2>
+      <p id="radio-screen-subtitle" class="radio-screen-subtitle">Pronta para tocar</p>
+      <div class="radio-screen-track">
+        <span class="radio-screen-track-label">Tocando agora</span>
+        <span id="radio-screen-track-name" class="radio-screen-track-name">Selecione uma estação para começar</span>
+      </div>
+      <div class="radio-screen-actions">
+        <button id="radio-screen-play" class="radio-screen-play" type="button">Ouvir agora</button>
+      </div>
+    </div>
+  </section>
+
   <section id="eq-panel" class="eq-panel glass" aria-label="Equalizador profissional">
     <div class="eq-header">
       <div><span class="eq-title">Equalizador profissional</span><span class="eq-subtitle">Ajuste a qualidade do som</span></div>
@@ -1101,11 +1247,15 @@
     const root = document.documentElement;
     const player = document.getElementById('player');
     const nowPlaying = document.getElementById('now-playing');
-    const nowLabel = document.getElementById('now-label');
-    const nowName = document.getElementById('now-name');
     const statusEl = document.getElementById('player-status');
     const toggleBtn = document.getElementById('toggle-btn');
     const volumeInput = document.getElementById('volume');
+    const radioScreen = document.getElementById('radio-screen');
+    const radioScreenClose = document.getElementById('radio-screen-close');
+    const radioScreenTitle = document.getElementById('radio-screen-title');
+    const radioScreenSubtitle = document.getElementById('radio-screen-subtitle');
+    const radioScreenTrack = document.getElementById('radio-screen-track-name');
+    const radioScreenPlay = document.getElementById('radio-screen-play');
     const eqPanel = document.getElementById('eq-panel');
     const eqToggle = document.getElementById('eq-toggle');
     const eqHeaderToggle = document.getElementById('eq-header-toggle');
@@ -1481,7 +1631,40 @@
       player.classList.toggle('paused', paused);
       document.body.classList.toggle('is-playing', live);
       if (current) current.card.classList.toggle('playing', live);
+      if (radioScreenPlay && current) radioScreenPlay.textContent = live ? 'Pausar rádio' : 'Ouvir agora';
     }
+
+    function setRadioScreenOpen(open) {
+      radioScreen.classList.toggle('open', open);
+      radioScreen.setAttribute('aria-hidden', String(!open));
+      document.body.classList.toggle('screen-open', open);
+      if (open) radioScreenClose.focus();
+    }
+
+    function updateRadioScreen(station) {
+      radioScreenTitle.textContent = station.name;
+      radioScreenSubtitle.textContent = `${station.genre} · ${station.source}`;
+      radioScreenTrack.textContent = `Transmissão ao vivo · ${station.name}`;
+      radioScreen.style.setProperty('--c1', station.c1);
+      radioScreen.style.setProperty('--c2', station.c2);
+    }
+
+    radioScreenClose.addEventListener('click', () => setRadioScreenOpen(false));
+    radioScreen.addEventListener('click', (event) => {
+      if (event.target === radioScreen) setRadioScreenOpen(false);
+    });
+    radioScreenPlay.addEventListener('click', () => {
+      if (!current) return;
+      if (audio.paused) {
+        setState('Conectando...');
+        startStation(current.url);
+      } else {
+        audio.pause();
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && radioScreen.classList.contains('open')) setRadioScreenOpen(false);
+    });
 
     function tocar(index) {
       const station = STATIONS[index];
@@ -1496,8 +1679,8 @@
 
       player.classList.add('visible');
       nowPlaying.textContent = station.name;
-      nowLabel.textContent = `${station.genre} · ${station.source}`;
-      nowName.textContent = station.name;
+      updateRadioScreen(station);
+      setRadioScreenOpen(true);
       setState('Conectando...');
       startStation(station.url);
     }
