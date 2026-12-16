@@ -703,6 +703,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
+      touch-action: pan-y;
       --screen-c1: var(--c1, #ff3d5a);
       --screen-c2: var(--c2, #a855f7);
       background: radial-gradient(circle at 50% 8%, color-mix(in srgb, var(--screen-c1) 28%, transparent), transparent 42%),
@@ -1850,16 +1851,17 @@
     radioScreenBack.addEventListener('click', () => setRadioScreenOpen(false));
     radioScreenPrev.addEventListener('click', () => navigateRadio(-1));
     radioScreenNext.addEventListener('click', () => navigateRadio(1));
-    radioScreenArt.addEventListener('touchstart', (event) => {
-      if (event.touches.length === 1) swipeStartX = event.touches[0].clientX;
+    radioScreen.addEventListener('touchstart', (event) => {
+      if (radioScreen.classList.contains('open') && event.touches.length === 1) swipeStartX = event.touches[0].clientX;
     }, { passive: true });
-    radioScreenArt.addEventListener('touchend', (event) => {
+    radioScreen.addEventListener('touchend', (event) => {
       if (swipeStartX === null || !event.changedTouches.length) return;
       const distance = event.changedTouches[0].clientX - swipeStartX;
       swipeStartX = null;
       if (Math.abs(distance) < 48) return;
       navigateRadio(distance < 0 ? 1 : -1);
     }, { passive: true });
+    radioScreen.addEventListener('touchcancel', () => { swipeStartX = null; }, { passive: true });
     radioScreen.addEventListener('click', (event) => {
       if (event.target === radioScreen) setRadioScreenOpen(false);
     });
