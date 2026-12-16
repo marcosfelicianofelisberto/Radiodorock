@@ -709,6 +709,136 @@
     .player.paused .player-toggle .icon-play { display: block; }
     .player.paused .player-toggle .icon-pause { display: none; }
 
+    .eq-panel {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px;
+      border-radius: 24px;
+      z-index: 11;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(14px) scale(0.98);
+      transform-origin: bottom center;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    }
+
+    .eq-panel.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .eq-header, .eq-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eq-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+    }
+
+    .eq-subtitle {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    .eq-close, .eq-reset {
+      border: 0;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .eq-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--glass-strong);
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .eq-actions { margin-top: 16px; }
+
+    .eq-select {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: var(--glass-strong);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.82rem;
+    }
+
+    .eq-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .eq-switch input { accent-color: var(--accent); }
+
+    .eq-bands {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(22px, 1fr));
+      gap: 8px;
+      align-items: end;
+      margin: 18px 0 8px;
+    }
+
+    .eq-band {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.65rem;
+    }
+
+    .eq-band input {
+      width: 92px;
+      height: 20px;
+      margin: 36px -36px;
+      transform: rotate(-90deg);
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .eq-band output {
+      color: var(--text);
+      font-size: 0.63rem;
+      min-height: 1em;
+    }
+
+    .eq-scale {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.65rem;
+    }
+
+    @media (max-width: 560px) {
+      .eq-panel { bottom: calc(84px + env(safe-area-inset-bottom)); padding: 15px; }
+      .eq-bands { gap: 2px; }
+      .eq-band input { width: 74px; margin: 31px -27px; }
+      .eq-band { font-size: 0.56rem; }
+      .eq-band output { font-size: 0.55rem; }
+    }
+
     @media (max-width: 720px) {
       .hero {
         flex-direction: column;
@@ -822,6 +952,26 @@
   <div id="alphabet-index" class="alphabet-index" role="slider" tabindex="0" aria-label="Navegar pelas rádios" aria-orientation="vertical"></div>
   <div id="alphabet-indicator" class="alphabet-indicator" aria-hidden="true"></div>
 
+  <section id="eq-panel" class="eq-panel glass" aria-label="Equalizador profissional">
+    <div class="eq-header">
+      <div><span class="eq-title">Equalizador profissional</span><span class="eq-subtitle">Ajuste fino do som em tempo real</span></div>
+      <button id="eq-close" class="eq-close" type="button" aria-label="Fechar equalizador">×</button>
+    </div>
+    <div class="eq-actions">
+      <select id="eq-preset" class="eq-select" aria-label="Preset do equalizador">
+        <option value="flat">Flat · Neutro</option>
+        <option value="rock">Rock</option>
+        <option value="metal">Metal</option>
+        <option value="vocal">Vocal</option>
+        <option value="bass">Bass Boost</option>
+      </select>
+      <label class="eq-switch"><input id="eq-enabled" type="checkbox"> Ativo</label>
+      <button id="eq-reset" class="eq-reset" type="button">Resetar</button>
+    </div>
+    <div id="eq-bands" class="eq-bands"></div>
+    <div class="eq-scale"><span>−12 dB</span><span>0 dB</span><span>+12 dB</span></div>
+  </section>
+
   <div id="player" class="player glass paused" aria-live="polite">
     <div class="player-art" aria-hidden="true"></div>
     <div class="player-info">
@@ -832,6 +982,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
       <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
     </label>
+    <button id="eq-toggle" class="icon-btn" type="button" aria-label="Abrir equalizador profissional" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+    </button>
     <button id="toggle-btn" class="icon-btn player-toggle" type="button" aria-label="Pausar ou tocar">
       <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
       <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>
@@ -917,7 +1070,7 @@
     const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>';
     const MINI_EQ = '<span class="mini-eq"><span></span><span></span><span></span></span>';
 
-    const audio = new Audio();
+    let audio = new Audio();
     audio.preload = 'none';
     const root = document.documentElement;
     const player = document.getElementById('player');
@@ -927,12 +1080,172 @@
     const statusEl = document.getElementById('player-status');
     const toggleBtn = document.getElementById('toggle-btn');
     const volumeInput = document.getElementById('volume');
+    const eqPanel = document.getElementById('eq-panel');
+    const eqToggle = document.getElementById('eq-toggle');
+    const eqClose = document.getElementById('eq-close');
+    const eqEnabled = document.getElementById('eq-enabled');
+    const eqPreset = document.getElementById('eq-preset');
+    const eqReset = document.getElementById('eq-reset');
+    const eqBands = document.getElementById('eq-bands');
     const stationsEl = document.getElementById('stations');
     const themeToggle = document.getElementById('theme-toggle');
     const alphabetIndex = document.getElementById('alphabet-index');
     const alphabetIndicator = document.getElementById('alphabet-indicator');
 
     let current = null;
+
+    // Equalizador paramétrico de 10 bandas via Web Audio API.
+    const EQ_BANDS = [60, 120, 250, 500, 1000, 2000, 4000, 8000, 12000, 16000];
+    const EQ_PRESETS = {
+      flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      rock: [4, 3, 1, -1, -2, 1, 3, 4, 4, 3],
+      metal: [5, 4, 2, -2, -3, 2, 4, 5, 4, 2],
+      vocal: [-3, -2, -1, 2, 4, 4, 3, 1, 0, -1],
+      bass: [7, 6, 4, 2, 0, -1, -2, -2, -1, 0]
+    };
+    let audioContext = null;
+    let audioSource = null;
+    let eqFilters = [];
+    let eqGraphReady = false;
+
+    EQ_BANDS.forEach((frequency) => {
+      const band = document.createElement('label');
+      band.className = 'eq-band';
+      band.innerHTML = `<input type="range" min="-12" max="12" step="1" value="0" data-frequency="${frequency}" aria-label="${frequency >= 1000 ? `${frequency / 1000} kHz` : `${frequency} Hz`}"><output>0 dB</output><span>${frequency >= 1000 ? `${frequency / 1000}k` : frequency}</span>`;
+      const input = band.querySelector('input');
+      const output = band.querySelector('output');
+      input.addEventListener('input', () => {
+        output.textContent = `${input.value > 0 ? '+' : ''}${input.value} dB`;
+        if (eqFilters.length) eqFilters[EQ_BANDS.indexOf(frequency)].gain.value = Number(input.value);
+        eqPreset.value = 'custom';
+        persistEqualizer();
+      });
+      eqBands.appendChild(band);
+    });
+    eqPreset.insertAdjacentHTML('beforeend', '<option value="custom">Personalizado</option>');
+
+    function persistEqualizer() {
+      localStorage.setItem('radio-equalizer', JSON.stringify({
+        enabled: eqEnabled.checked,
+        preset: eqPreset.value,
+        values: [...eqBands.querySelectorAll('input')].map((input) => Number(input.value))
+      }));
+    }
+
+    function applyEqualizer(values) {
+      eqBands.querySelectorAll('input').forEach((input, index) => {
+        input.value = values[index] ?? 0;
+        input.nextElementSibling.textContent = `${values[index] > 0 ? '+' : ''}${values[index]} dB`;
+        if (eqFilters[index]) eqFilters[index].gain.value = Number(input.value);
+      });
+    }
+
+    function ensureEqualizerGraph() {
+      if (eqGraphReady) return true;
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        audioSource = audioContext.createMediaElementSource(audio);
+        eqFilters = EQ_BANDS.map((frequency, index) => {
+          const filter = audioContext.createBiquadFilter();
+          filter.type = index === 0 ? 'lowshelf' : index === EQ_BANDS.length - 1 ? 'highshelf' : 'peaking';
+          filter.frequency.value = frequency;
+          filter.Q.value = index === 0 || index === EQ_BANDS.length - 1 ? 0.7 : 1.1;
+          filter.gain.value = 0;
+          return filter;
+        });
+        audioSource.connect(eqFilters[0]);
+        eqFilters.forEach((filter, index) => filter.connect(eqFilters[index + 1] || audioContext.destination));
+        eqGraphReady = true;
+        return true;
+      } catch (error) {
+        console.warn('Equalizador indisponível neste navegador', error);
+        eqEnabled.checked = false;
+        return false;
+      }
+    }
+
+    function toggleEqualizer() {
+      if (eqEnabled.checked && !ensureEqualizerGraph()) return;
+      resumeAudioContext();
+      persistEqualizer();
+    }
+
+    function resumeAudioContext() {
+      if (audioContext && audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    }
+
+    // O equalizador usa Web Audio, que exige CORS. Se a estação não permitir,
+    // recriamos o player sem equalizador para não interromper a rádio.
+    function rebuildAudioWithoutEqualizer() {
+      try { audio.pause(); } catch (error) { /* ignora */ }
+      audio = new Audio();
+      audio.preload = 'none';
+      audio.volume = Number(volumeInput.value);
+      bindAudioListeners(audio);
+      eqGraphReady = false;
+      audioContext = null;
+      eqFilters = [];
+    }
+
+    function handleAudioError() {
+      if (!audio.src) return;
+      if (eqEnabled.checked && eqGraphReady) {
+        eqEnabled.checked = false;
+        persistEqualizer();
+        rebuildAudioWithoutEqualizer();
+        if (current) startStation(current.url);
+        return;
+      }
+      setState('Rádio indisponível. Tente outra estação.', { paused: true });
+    }
+
+    function bindAudioListeners(element) {
+      element.addEventListener('playing', () => {
+        resumeAudioContext();
+        setState('Ao vivo', { live: true });
+      });
+      element.addEventListener('waiting', () => setState('Carregando...', { live: false }));
+      element.addEventListener('pause', () => setState('Pausado', { paused: true }));
+      element.addEventListener('error', handleAudioError);
+    }
+
+    function startStation(url) {
+      if (eqEnabled.checked && !ensureEqualizerGraph()) {
+        setState('Equalizador indisponível neste aparelho', { paused: true });
+        return;
+      }
+      // crossOrigin só é exigido quando o áudio passa pelo equalizador
+      audio.crossOrigin = eqEnabled.checked ? 'anonymous' : null;
+      audio.src = url;
+      audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
+    }
+
+    bindAudioListeners(audio);
+
+    const savedEqualizer = JSON.parse(localStorage.getItem('radio-equalizer') || 'null');
+    if (savedEqualizer) {
+      eqEnabled.checked = Boolean(savedEqualizer.enabled);
+      eqPreset.value = savedEqualizer.preset || 'flat';
+      applyEqualizer(savedEqualizer.values || EQ_PRESETS.flat);
+    }
+    eqToggle.addEventListener('click', () => {
+      const open = eqPanel.classList.toggle('open');
+      eqToggle.setAttribute('aria-expanded', String(open));
+    });
+    eqClose.addEventListener('click', () => {
+      eqPanel.classList.remove('open');
+      eqToggle.setAttribute('aria-expanded', 'false');
+    });
+    eqEnabled.addEventListener('change', toggleEqualizer);
+    eqPreset.addEventListener('change', () => {
+      if (EQ_PRESETS[eqPreset.value]) applyEqualizer(EQ_PRESETS[eqPreset.value]);
+      persistEqualizer();
+    });
+    eqReset.addEventListener('click', () => {
+      eqPreset.value = 'flat';
+      applyEqualizer(EQ_PRESETS.flat);
+      persistEqualizer();
+    });
 
     const stationNameCollator = new Intl.Collator('pt-BR', {
       sensitivity: 'base',
@@ -1158,17 +1471,15 @@
       nowLabel.textContent = `${station.genre} · ${station.source}`;
       nowName.textContent = station.name;
       setState('Conectando...');
-      audio.src = station.url;
-      audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
+      startStation(station.url);
     }
 
     toggleBtn.addEventListener('click', () => {
       if (!current) return;
       if (audio.paused) {
         // Recarrega o stream para voltar ao ao vivo, sem atraso acumulado
-        audio.src = current.url;
         setState('Conectando...');
-        audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
+        startStation(current.url);
       } else {
         audio.pause();
       }
@@ -1178,12 +1489,6 @@
       audio.volume = Number(volumeInput.value);
     });
 
-    audio.addEventListener('playing', () => setState('Ao vivo', { live: true }));
-    audio.addEventListener('waiting', () => setState('Carregando...', { live: false }));
-    audio.addEventListener('pause', () => setState('Pausado', { paused: true }));
-    audio.addEventListener('error', () => {
-      if (audio.src) setState('Rádio indisponível. Tente outra estação.', { paused: true });
-    });
   </script>
 </body>
 </html>
