@@ -2015,8 +2015,8 @@
 
     function updateRadioScreen(station) {
       radioScreenTitle.textContent = station.name;
-      radioScreenSubtitle.textContent = `${station.genre} · ${station.source}`;
-      radioScreenTrack.textContent = `Transmissão ao vivo · ${station.name}`;
+      radioScreenSubtitle.textContent = `Tocando agora · ${station.name}`;
+      radioScreenTrack.textContent = `${station.genre} · ${station.source}`;
       radioScreen.style.setProperty('--c1', station.c1);
       radioScreen.style.setProperty('--c2', station.c2);
       updateRadioNavigationLabels();
