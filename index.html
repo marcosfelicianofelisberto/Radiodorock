@@ -197,7 +197,7 @@
     @media (max-width: 560px) {
       .eq-header-toggle { width: 42px; padding: 0; }
       .eq-header-toggle .eq-header-label { display: none; }
-      .auth-button { max-width: 86px; padding: 0 10px; }
+      .auth-button { flex-basis: 42px; width: 42px; max-width: 42px; padding: 0 4px; }
       .brand { gap: 7px; font-size: .95rem; }
     }
 
@@ -680,14 +680,16 @@
     }
 
     .auth-button {
-      width: auto;
-      max-width: 130px;
+      flex: 0 0 42px;
+      width: 42px;
+      max-width: 42px;
+      height: 42px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      padding: 0 14px;
-      border-radius: 999px;
-      font-size: .8rem;
+      padding: 0 4px;
+      border-radius: 50%;
+      font-size: .58rem;
       font-weight: 800;
     }
     .auth-dialog {
