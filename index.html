@@ -1991,14 +1991,17 @@
       const milhares = total / 1000;
       return `${milhares.toFixed(milhares >= 10 ? 0 : 1).replace('.', ',')} mil`;
     };
-    const stationPlayScore = (station) => Math.max(Number(playCountsLocal.get(station.slug)) || 0, Number(playCountsGlobal.get(station.slug)) || 0);
-    const stationTopScore = (station) => stationPlayScore(station) + (Number(likeCounts.get(station.slug)) || 0);
+    // O ranking usa somente reproduções. A contagem local é apenas um fallback
+    // visual até o Supabase responder; curtidas não alteram a posição.
+    const stationPlayScore = (station) => playCountsGlobal.has(station.slug)
+      ? (Number(playCountsGlobal.get(station.slug)) || 0)
+      : (Number(playCountsLocal.get(station.slug)) || 0);
 
     function getTopStations() {
       return STATIONS
         .filter((station) => !station.externalUrl)
         .slice()
-        .sort((a, b) => stationTopScore(b) - stationTopScore(a) || stationNameCollator.compare(displayStationName(a.name), displayStationName(b.name)))
+        .sort((a, b) => stationPlayScore(b) - stationPlayScore(a) || stationNameCollator.compare(displayStationName(a.name), displayStationName(b.name)))
         .slice(0, TOP_LIMIT);
     }
 
@@ -2016,7 +2019,7 @@
 
     function recordPlay(station) {
       if (!station || station.externalUrl) return;
-      playCountsLocal.set(station.slug, stationPlayScore(station) + 1);
+      playCountsLocal.set(station.slug, (Number(playCountsLocal.get(station.slug)) || 0) + 1);
       try { localStorage.setItem(PLAY_STORAGE_KEY, JSON.stringify(Object.fromEntries(playCountsLocal))); } catch (error) { /* armazenamento cheio */ }
       if (genreFilter === 'top') applyFilters();
       fetch(`${SUPABASE_URL}/rest/v1/rpc/record_radio_play`, {
