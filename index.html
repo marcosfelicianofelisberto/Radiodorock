@@ -2112,7 +2112,7 @@
           <span class="station-genre-sm">${station.genre}</span>
           <span class="station-name">${displayStationName(station.name)}</span>
           <span class="station-source">${station.source}</span>
-          <span class="station-likes" role="button" tabindex="0" aria-label="Curtir ${station.name}: 0 curtidas"><span class="station-likes-heart" aria-hidden="true">♡</span><span class="station-likes-count">0</span></span>
+          <span class="station-likes" role="button" tabindex="0" aria-label="Curtir ${displayStationName(station.name)}: 0 curtidas"><span class="station-likes-heart" aria-hidden="true">♡</span><span class="station-likes-count">0</span></span>
         </span>
       `;
       const cardLike = card.querySelector('.station-likes');
@@ -2166,7 +2166,7 @@
     }
 
     function jumpToLetter(letter) {
-      const station = STATIONS.find((item) => !item.card.hidden && stationLetter(item.name) === letter);
+      const station = STATIONS.find((item) => !item.card.hidden && stationLetter(displayStationName(item.name)) === letter);
       if (!station) return;
       updateAlphabetSelection(station, true);
       station.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
