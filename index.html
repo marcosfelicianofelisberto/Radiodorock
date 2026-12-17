@@ -700,6 +700,9 @@
     .chat-status { color: var(--muted); font-size: .75rem; }
     .chat-messages { display: grid; gap: 8px; max-height: 170px; overflow-y: auto; margin-bottom: 10px; }
     .chat-message { padding: 8px 10px; border-radius: 12px; background: var(--glass-strong); font-size: .82rem; }
+    .chat-message { position: relative; padding-right: 58px; }
+    .chat-delete { position: absolute; right: 8px; top: 7px; border: 0; background: transparent; color: var(--muted); font-size: .7rem; cursor: pointer; }
+    .chat-delete:hover, .chat-delete:focus-visible { color: var(--accent); outline: none; }
     .chat-message strong { color: var(--screen-c1); }
     .chat-message time { float: right; color: var(--muted); font-size: .68rem; }
     .chat-compose { display: flex; gap: 8px; }
@@ -1801,15 +1804,23 @@
     async function loadChat(station) {
       if (!chatNickname) { chatMessages.innerHTML = '<div class="chat-message">Escolha um apelido para ver e enviar mensagens.</div>'; startFloatingComments([]); return; }
       try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_chat_messages?select=nickname%2Cmessage%2Ccreated_at&station_slug=eq.${encodeURIComponent(station.slug)}&order=created_at.desc&limit=50`, { headers: authHeaders() });
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_chat_messages?select=id%2Cvisitor_id%2Cnickname%2Cmessage%2Ccreated_at&station_slug=eq.${encodeURIComponent(station.slug)}&order=created_at.desc&limit=50`, { headers: authHeaders() });
         if (!response.ok) throw new Error('chat');
         const rows = await response.json();
         startFloatingComments(rows.slice().reverse());
-        chatMessages.innerHTML = rows.length ? rows.reverse().map((row) => `<div class="chat-message"><strong>${escapeHtml(row.nickname)}</strong> ${escapeHtml(row.message)}<time>${new Date(row.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('') : '<div class="chat-message">Ainda não há comentários. Seja o primeiro!</div>';
+        chatMessages.innerHTML = rows.length ? rows.reverse().map((row) => `<div class="chat-message"><strong>${escapeHtml(row.nickname)}</strong> ${escapeHtml(row.message)}${row.visitor_id === visitorId ? `<button class="chat-delete" type="button" data-message-id="${row.id}" aria-label="Excluir meu comentário">Excluir</button>` : ''}<time>${new Date(row.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('') : '<div class="chat-message">Ainda não há comentários. Seja o primeiro!</div>';
         chatMessages.scrollTop = chatMessages.scrollHeight;
       } catch (error) { chatMessages.innerHTML = '<div class="chat-message">Não foi possível carregar o chat.</div>'; }
     }
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    async function deleteChatMessage(messageId) {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/delete_radio_chat_message`, {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ p_message_id: Number(messageId), p_visitor_id: visitorId })
+      });
+      if (response.ok && current) loadChat(current);
+    }
+
     async function sendChatMessage(event) {
       event.preventDefault(); if (!chatNickname || !current || !chatInput.value.trim()) return;
       const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_chat_messages`, { method: 'POST', headers: { ...authHeaders(), Prefer: 'return=minimal' }, body: JSON.stringify({ station_slug: current.slug, visitor_id: visitorId, nickname: chatNickname, message: chatInput.value.trim() }) });
@@ -2382,6 +2393,10 @@
     authDialog.addEventListener('click', (event) => { if (event.target === authDialog) closeAuth(); });
     authForm.addEventListener('submit', (event) => { event.preventDefault(); authenticate(); });
     chatCompose.addEventListener('submit', sendChatMessage);
+    chatMessages.addEventListener('click', (event) => {
+      const button = event.target.closest('.chat-delete');
+      if (button) deleteChatMessage(button.dataset.messageId);
+    });
     updateAuthUi();
 
     radioScreenClose.addEventListener('click', () => { window.clearInterval(floatingCommentsTimer); floatingComments.replaceChildren(); setRadioScreenOpen(false); });
