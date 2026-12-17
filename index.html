@@ -563,11 +563,11 @@
       color: #fff;
     }
 
-    .station[data-cover="ac-dc"] { background-image: url('./covers/acdc-web.jpg'); }
-    .station[data-cover="awesome-80s"] { background-image: url('./covers/awesome-80s-web.jpg'); }
-    .station[data-cover="black-sabbath"] { background-image: url('./covers/black-sabbath-web.jpg'); }
-    .station[data-cover="bob-classic-rock"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
-    .station[data-cover="the-eagle"] { background-image: url('./covers/the-eagle-web.jpg'); }
+    .station[data-cover="cover-0"] { background-image: url('./covers/acdc-web.jpg'); }
+    .station[data-cover="cover-1"] { background-image: url('./covers/awesome-80s-web.jpg'); }
+    .station[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
+    .station[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
+    .station[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
 
     .stations {
       display: grid;
@@ -2429,9 +2429,8 @@
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'station glass';
-      if (['ac-dc', 'awesome-80s', 'black-sabbath', 'bob-classic-rock', 'the-eagle'].includes(station.slug)) {
-        card.dataset.cover = station.slug;
-      }
+      const coverIndex = [...station.slug].reduce((total, character) => total + character.charCodeAt(0), 0) % 5;
+      card.dataset.cover = `cover-${coverIndex}`;
       card.style.setProperty('--c1', station.c1);
       card.style.setProperty('--c2', station.c2);
       card.setAttribute('aria-label', station.externalUrl ? `Abrir ${displayStationName(station.name)}` : `Ouvir ${displayStationName(station.name)}`);
