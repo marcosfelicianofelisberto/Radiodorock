@@ -3,7 +3,7 @@
   "short_name": "Rádio online",
   "description": "Estações de rádio online ao vivo.",
   "lang": "pt-BR",
-  "start_url": "https://marcosfelicianofelisberto.github.io/radioonline/?v=12",
+  "start_url": "https://marcosfelicianofelisberto.github.io/radioonline/?v=13",
   "scope": "https://marcosfelicianofelisberto.github.io/radioonline/",
   "display": "standalone",
   "orientation": "portrait",
@@ -11,25 +11,25 @@
   "theme_color": "#f3f2f7",
   "icons": [
     {
-      "src": "icon-rock-hand-192.png",
+      "src": "icon-rock-anime-2-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-rock-hand-512.png",
+      "src": "icon-rock-anime-2-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-rock-hand-192.png",
+      "src": "icon-rock-anime-2-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icon-rock-hand-512.png",
+      "src": "icon-rock-anime-2-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
