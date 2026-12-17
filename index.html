@@ -431,6 +431,145 @@
       border-color: transparent;
     }
 
+
+    .chip-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-fire {
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .chip.chip-top.active {
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .top-note {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 14px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      border: 1px solid color-mix(in srgb, #f97316 35%, var(--glass-border));
+      background: color-mix(in srgb, #f97316 9%, var(--glass-strong));
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .top-note[hidden] {
+      display: none;
+    }
+
+    .top-note-fire {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      font-size: 1.15rem;
+      box-shadow: 0 10px 22px -10px #ef4444;
+    }
+
+    .top-note-text strong {
+      display: block;
+      color: var(--text);
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 0.98rem;
+    }
+
+    .alphabet-index[hidden] {
+      display: none;
+    }
+
+    .station-rank {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      display: none;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 9px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      box-shadow: 0 10px 20px -10px #ef4444;
+    }
+
+    .station.is-ranked .station-rank {
+      display: inline-flex;
+    }
+
+    .station.is-ranked .station-tag {
+      margin-left: 42px;
+    }
+
+    .station-rank.rank-1 {
+      background: linear-gradient(135deg, #fcd34d, #f59e0b);
+      color: #431407;
+      box-shadow: 0 10px 20px -10px #f59e0b;
+    }
+
+    .station-rank.rank-2 {
+      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+      color: #0f172a;
+      box-shadow: 0 10px 20px -10px #94a3b8;
+    }
+
+    .station-rank.rank-3 {
+      background: linear-gradient(135deg, #fb923c, #b45309);
+      color: #fff;
+      box-shadow: 0 10px 20px -10px #b45309;
+    }
+
+    .station-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .station-meta .station-likes {
+      margin-top: 0;
+    }
+
+    .station-plays {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border: 1px solid color-mix(in srgb, #f97316 35%, var(--glass-border));
+      border-radius: 999px;
+      background: color-mix(in srgb, #f97316 10%, var(--glass-strong));
+      color: var(--text);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .station.is-ranked .station-plays {
+      display: inline-flex;
+    }
+
+    .station-plays-icon {
+      font-size: .62rem;
+      color: #f97316;
+    }
+
     .station[hidden] {
       display: none;
     }
@@ -1575,6 +1714,7 @@
     <div class="filters" id="genre-filters" role="tablist" aria-label="Filtrar por gênero">
       <button type="button" class="chip active" data-genre="all">Todas</button>
       <button type="button" class="chip" data-genre="favorites">♥ Favoritos</button>
+      <button type="button" class="chip chip-top" data-genre="top"><span class="chip-fire" aria-hidden="true">🔥</span> Mais tocadas</button>
       <button type="button" class="chip" data-genre="rock">Rock</button>
       <button type="button" class="chip" data-genre="electronic">Eletrônica</button>
       <button type="button" class="chip" data-genre="megafunk">Mega Funk</button>
@@ -1586,6 +1726,10 @@
       <button type="button" class="chip" data-genre="gospel">Gospel</button>
       <button type="button" class="chip" data-genre="sertanejo">Sertanejo</button>
       <button type="button" class="chip" data-genre="reggae">Reggae</button>
+    </div>
+    <div id="top-note" class="top-note" hidden>
+      <span class="top-note-fire" aria-hidden="true">🔥</span>
+      <span class="top-note-text"><strong>Mais tocadas</strong>As 10 rádios mais ouvidas do momento, pelo número de reproduções e curtidas de todo mundo.</span>
     </div>
     <main id="stations" class="stations"></main>
 
@@ -1825,6 +1969,59 @@
     const stationSlug = (station) => station.name.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120);
     const displayStationName = (name) => name.replace(/^\s*(?:\d+\s*[.)-]?\s*)+/, '').replace(/^\s*[.)]\s*/, '').trim() || name;
     const likeCounts = new Map();
+
+    // --- Rádios mais tocadas ---
+    const TOP_LIMIT = 10;
+    const PLAY_STORAGE_KEY = 'radio-online-play-counts';
+    let playCountsLocal = new Map();
+    try { playCountsLocal = new Map(Object.entries(JSON.parse(localStorage.getItem(PLAY_STORAGE_KEY) || '{}'))); } catch (error) { playCountsLocal = new Map(); }
+    const playCountsGlobal = new Map();
+    const formatPlayCount = (value) => {
+      const total = Number(value) || 0;
+      if (total < 1000) return String(total);
+      const milhares = total / 1000;
+      return `${milhares.toFixed(milhares >= 10 ? 0 : 1).replace('.', ',')} mil`;
+    };
+    const stationPlayScore = (station) => Math.max(Number(playCountsLocal.get(station.slug)) || 0, Number(playCountsGlobal.get(station.slug)) || 0);
+    const stationTopScore = (station) => stationPlayScore(station) + (Number(likeCounts.get(station.slug)) || 0);
+
+    function getTopStations() {
+      return STATIONS
+        .filter((station) => !station.externalUrl)
+        .slice()
+        .sort((a, b) => stationTopScore(b) - stationTopScore(a) || stationNameCollator.compare(displayStationName(a.name), displayStationName(b.name)))
+        .slice(0, TOP_LIMIT);
+    }
+
+    async function loadPlayCounts() {
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_play_counts?select=station_slug%2Cplay_count&limit=1000`, { headers: likeHeaders });
+        if (!response.ok) return; // recurso opcional: sem a tabela, usa só as reproduções deste aparelho
+        const rows = await response.json();
+        rows.forEach((row) => playCountsGlobal.set(row.station_slug, Number(row.play_count) || 0));
+        if (genreFilter === 'top') applyFilters();
+      } catch (error) {
+        console.warn('Reproduções globais indisponíveis no momento', error);
+      }
+    }
+
+    function recordPlay(station) {
+      if (!station || station.externalUrl) return;
+      playCountsLocal.set(station.slug, stationPlayScore(station) + 1);
+      try { localStorage.setItem(PLAY_STORAGE_KEY, JSON.stringify(Object.fromEntries(playCountsLocal))); } catch (error) { /* armazenamento cheio */ }
+      if (genreFilter === 'top') applyFilters();
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/record_radio_play`, {
+        method: 'POST', headers: likeHeaders,
+        body: JSON.stringify({ p_station_slug: station.slug, p_visitor_id: visitorId })
+      })
+        .then((response) => response.ok ? response.json() : null)
+        .then((payload) => {
+          const result = Array.isArray(payload) ? payload[0] : payload;
+          if (result && result.play_count != null) playCountsGlobal.set(station.slug, Number(result.play_count));
+          if (genreFilter === 'top') applyFilters();
+        })
+        .catch(() => {});
+    }
     const likedStations = new Set(JSON.parse(localStorage.getItem('radio-online-liked-stations') || '[]'));
     const likeHeaders = { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' };
     let authSession = JSON.parse(localStorage.getItem('radio-online-auth-session') || 'null');
@@ -2246,6 +2443,7 @@
       card.setAttribute('aria-label', station.externalUrl ? `Abrir ${displayStationName(station.name)}` : `Ouvir ${displayStationName(station.name)}`);
       card.innerHTML = `
         <span class="station-top">
+          <span class="station-rank" aria-hidden="true"></span>
           <span class="station-tag">${station.genre}</span>
           <span class="station-play">${PLAY_ICON}${MINI_EQ}</span>
         </span>
@@ -2253,7 +2451,10 @@
           <span class="station-genre-sm">${station.genre}</span>
           <span class="station-name">${displayStationName(station.name)}</span>
           <span class="station-source">${station.source}</span>
-          <span class="station-likes" role="button" tabindex="0" aria-label="Curtir ${displayStationName(station.name)}: 0 curtidas"><span class="station-likes-heart" aria-hidden="true">♡</span><span class="station-likes-count">0</span></span>
+          <span class="station-meta">
+            <span class="station-likes" role="button" tabindex="0" aria-label="Curtir ${displayStationName(station.name)}: 0 curtidas"><span class="station-likes-heart" aria-hidden="true">♡</span><span class="station-likes-count">0</span></span>
+            <span class="station-plays"><span class="station-plays-icon" aria-hidden="true">▶</span><span class="station-plays-count">0</span></span>
+          </span>
         </span>
       `;
       const cardLike = card.querySelector('.station-likes');
@@ -2397,15 +2598,37 @@
     }
 
     function applyFilters() {
+      const topMode = genreFilter === 'top';
+      const ranking = topMode ? getTopStations() : [];
+      const rankBySlug = new Map(ranking.map((station, index) => [station.slug, index + 1]));
+      document.getElementById('top-note').hidden = !topMode;
+      alphabetIndex.hidden = topMode;
+      // No ranking os cartões ficam na ordem das mais tocadas; nos outros modos, A-Z
+      (topMode ? ranking : STATIONS).forEach((station) => stationsEl.appendChild(station.card));
       let visibleCount = 0;
       STATIONS.forEach((station) => {
+        const rank = rankBySlug.get(station.slug) || 0;
+        const ranked = topMode && rank > 0;
         const genreMatches = genreFilter === 'all'
           || (genreFilter === 'favorites' && station.liked)
-          || stationGenre(station) === genreFilter;
+          || stationGenre(station) === genreFilter
+          || ranked;
         station.card.hidden = !genreMatches;
+        station.card.classList.toggle('is-ranked', ranked);
+        if (ranked) {
+          const badge = station.card.querySelector('.station-rank');
+          badge.textContent = rank;
+          badge.className = `station-rank rank-${rank <= 3 ? rank : 'more'}`;
+          station.card.querySelector('.station-plays-count').textContent = formatPlayCount(stationPlayScore(station));
+          station.card.setAttribute('aria-label', `Nº ${rank} mais tocada: ${displayStationName(station.name)}, ${formatPlayCount(stationPlayScore(station))} reproduções`);
+        } else if (!station.externalUrl) {
+          station.card.setAttribute('aria-label', `Ouvir ${displayStationName(station.name)}`);
+        }
         if (!station.card.hidden) visibleCount++;
       });
-      document.getElementById('station-count').textContent = `${visibleCount} rádios ao vivo`;
+      document.getElementById('station-count').textContent = topMode
+        ? `Top ${Math.min(TOP_LIMIT, ranking.length)}`
+        : `${visibleCount} rádios ao vivo`;
       renderAlphabetIndex();
       if (current) updateRadioNavigationLabels();
     }
@@ -2422,6 +2645,7 @@
     renderAlphabetIndex();
     syncAlphabetWithScroll(false);
     loadLikeCounts();
+    loadPlayCounts();
 
     let scrollUpdateScheduled = false;
     window.addEventListener('scroll', () => {
@@ -2687,6 +2911,7 @@
       if (changingStation && animate) animateStationChange(transitionDirection);
       setState('Conectando...');
       startStation(station.url);
+      recordPlay(station);
     }
 
     toggleBtn.addEventListener('click', () => {
