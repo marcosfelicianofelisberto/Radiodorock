@@ -606,6 +606,70 @@
       margin-top: 2px;
     }
 
+    .station-likes {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      padding: 4px 9px;
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      background: var(--glass-strong);
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: transform .18s ease, color .18s ease, background-color .18s ease;
+    }
+
+    .station-likes:hover,
+    .station-likes:focus-visible {
+      color: var(--accent);
+      transform: scale(1.04);
+      outline: none;
+    }
+
+    .station-likes.liked,
+    .radio-like-button.liked {
+      color: #ff3d5a;
+      background: color-mix(in srgb, #ff3d5a 12%, var(--glass-strong));
+    }
+
+    .station-likes-heart,
+    .radio-like-heart {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .radio-like-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 150px;
+      padding: 12px 18px;
+      border: 1px solid color-mix(in srgb, var(--screen-c1) 40%, var(--border));
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--screen-c1) 9%, transparent);
+      color: var(--text);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, color .18s ease, background-color .18s ease;
+    }
+
+    .radio-like-button:hover,
+    .radio-like-button:focus-visible {
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .radio-like-count {
+      min-width: 1.5em;
+      text-align: left;
+    }
+
     footer {
       text-align: center;
       color: var(--muted);
@@ -1429,6 +1493,7 @@
       </div>
       <div class="radio-screen-actions">
         <button id="radio-screen-play" class="radio-screen-play" type="button">Ouvir agora</button>
+        <button id="radio-screen-like" class="radio-like-button" type="button" aria-label="Curtir esta rádio"><span class="radio-like-heart" aria-hidden="true">♡</span><span class="radio-like-count">0</span></button>
         <button id="radio-screen-back" class="radio-screen-back" type="button">Voltar para rádios</button>
       </div>
     </div>
@@ -1552,6 +1617,22 @@
 
     const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>';
     const MINI_EQ = '<span class="mini-eq"><span></span><span></span><span></span></span>';
+    const SUPABASE_URL = 'https://viseoaiicisucdmzuhlt.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_itxG_1jZKVDuFQEU3aosQA_1WrDgGvk';
+    const LIKE_VISITOR_KEY = 'radio-online-like-visitor-id';
+    const getVisitorId = () => {
+      let visitorId = localStorage.getItem(LIKE_VISITOR_KEY);
+      if (!visitorId) {
+        visitorId = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        localStorage.setItem(LIKE_VISITOR_KEY, visitorId);
+      }
+      return visitorId;
+    };
+    const visitorId = getVisitorId();
+    const stationSlug = (station) => station.name.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120);
+    const likeCounts = new Map();
+    const likedStations = new Set(JSON.parse(localStorage.getItem('radio-online-liked-stations') || '[]'));
+    const likeHeaders = { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' };
 
     let audio = new Audio();
     audio.preload = 'none';
@@ -1578,6 +1659,9 @@
     const radioScreenBack = document.getElementById('radio-screen-back');
     const radioScreenPrev = document.getElementById('radio-screen-prev');
     const radioScreenNext = document.getElementById('radio-screen-next');
+    const radioScreenLike = document.getElementById('radio-screen-like');
+    const radioScreenLikeHeart = radioScreenLike.querySelector('.radio-like-heart');
+    const radioScreenLikeCount = radioScreenLike.querySelector('.radio-like-count');
     const radioScreenArt = document.getElementById('radio-screen-art');
     const visualizerBars = [...document.querySelectorAll('.visualizer-bar')];
     const eqPanel = document.getElementById('eq-panel');
@@ -1595,6 +1679,63 @@
 
     let current = null;
     let radioScreenHistoryEntry = false;
+
+    const updateLikeUi = (station) => {
+      if (!station) return;
+      const count = likeCounts.get(station.slug) || 0;
+      const liked = station.liked === true;
+      if (station.card) {
+        const cardLike = station.card.querySelector('.station-likes');
+        if (cardLike) {
+          cardLike.classList.toggle('liked', liked);
+          cardLike.setAttribute('aria-label', liked ? `Curtida: ${count} curtidas` : `Curtir ${station.name}: ${count} curtidas`);
+          cardLike.querySelector('.station-likes-heart').textContent = liked ? '♥' : '♡';
+          cardLike.querySelector('.station-likes-count').textContent = count.toLocaleString('pt-BR');
+        }
+      }
+      if (current === station) {
+        radioScreenLike.classList.toggle('liked', liked);
+        radioScreenLikeHeart.textContent = liked ? '♥' : '♡';
+        radioScreenLikeCount.textContent = count.toLocaleString('pt-BR');
+        radioScreenLike.setAttribute('aria-label', liked ? `Curtida: ${count} curtidas` : `Curtir esta rádio: ${count} curtidas`);
+      }
+    };
+
+    async function loadLikeCounts() {
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_like_counts?select=station_slug%2Clike_count&limit=1000`, { headers: likeHeaders });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const rows = await response.json();
+        rows.forEach((row) => likeCounts.set(row.station_slug, Number(row.like_count) || 0));
+        STATIONS.forEach((station) => { station.liked = likedStations.has(station.slug); updateLikeUi(station); });
+      } catch (error) {
+        console.warn('Curtidas indisponíveis no momento', error);
+      }
+    }
+
+    async function likeStation(station) {
+      if (!station || station.liked) return;
+      if (station === current) radioScreenLike.disabled = true;
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/register_radio_like`, {
+          method: 'POST', headers: likeHeaders,
+          body: JSON.stringify({ p_station_slug: station.slug, p_visitor_id: visitorId })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+        station.liked = true;
+        likedStations.add(station.slug);
+        localStorage.setItem('radio-online-liked-stations', JSON.stringify([...likedStations]));
+        likeCounts.set(station.slug, Number(result) || likeCounts.get(station.slug) || 0);
+        updateLikeUi(station);
+      } catch (error) {
+        console.warn('Não foi possível registrar a curtida', error);
+      } finally {
+        if (station === current) radioScreenLike.disabled = false;
+      }
+    }
+
+    const likeCurrentStation = () => likeStation(current);
     let swipeStartX = null;
     history.replaceState({ radioList: true }, '', `${location.pathname}${location.search}`);
 
@@ -1772,6 +1913,7 @@
     let alphabetPointerActive = false;
 
     STATIONS.sort((a, b) => stationNameCollator.compare(a.name, b.name));
+    STATIONS.forEach((station) => { station.slug = stationSlug(station); });
 
     document.getElementById('station-count').textContent = `${STATIONS.length} rádios ao vivo`;
 
@@ -1807,8 +1949,20 @@
           <span class="station-genre-sm">${station.genre}</span>
           <span class="station-name">${station.name}</span>
           <span class="station-source">${station.source}</span>
+          <span class="station-likes" role="button" tabindex="0" aria-label="Curtir ${station.name}: 0 curtidas"><span class="station-likes-heart" aria-hidden="true">♡</span><span class="station-likes-count">0</span></span>
         </span>
       `;
+      const cardLike = card.querySelector('.station-likes');
+      const handleCardLike = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (station.externalUrl || station.liked) return;
+        likeStation(station);
+      };
+      cardLike.addEventListener('click', handleCardLike);
+      cardLike.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') handleCardLike(event);
+      });
       card.addEventListener('click', () => {
         if (station.externalUrl) {
           window.open(station.externalUrl, '_blank', 'noopener,noreferrer');
@@ -1956,6 +2110,7 @@
 
     renderAlphabetIndex();
     syncAlphabetWithScroll(false);
+    loadLikeCounts();
 
     let scrollUpdateScheduled = false;
     window.addEventListener('scroll', () => {
@@ -2027,6 +2182,7 @@
       radioScreenTitle.textContent = station.name;
       radioScreenSubtitle.textContent = `Tocando agora · ${station.name}`;
       radioScreenTrack.textContent = `${station.genre} · ${station.source}`;
+      updateLikeUi(station);
       radioScreen.style.setProperty('--c1', station.c1);
       radioScreen.style.setProperty('--c2', station.c2);
       updateRadioNavigationLabels();
@@ -2081,6 +2237,7 @@
     radioScreenBack.addEventListener('click', () => setRadioScreenOpen(false));
     radioScreenPrev.addEventListener('click', () => navigateRadio(-1));
     radioScreenNext.addEventListener('click', () => navigateRadio(1));
+    radioScreenLike.addEventListener('click', likeCurrentStation);
     player.addEventListener('click', (event) => {
       if (!current || event.target.closest('button, input, label')) return;
       openCurrentRadioScreen();
