@@ -2075,7 +2075,7 @@
     let alphabetLetters = [];
     let alphabetPointerActive = false;
 
-    STATIONS.sort((a, b) => stationNameCollator.compare(a.name, b.name));
+    STATIONS.sort((a, b) => stationNameCollator.compare(displayStationName(a.name), displayStationName(b.name)));
     STATIONS.forEach((station) => { station.slug = stationSlug(station); });
 
     document.getElementById('station-count').textContent = `${STATIONS.length} rádios ao vivo`;
