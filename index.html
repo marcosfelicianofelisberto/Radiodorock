@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Rádio online</title>
   <meta name="theme-color" content="#f3f2f7">
   <link rel="manifest" href="manifest.webmanifest?v=radio-online-13">
@@ -17,8 +17,18 @@
       const saved = localStorage.getItem('theme');
       document.documentElement.dataset.theme = saved || 'light';
     })();
+
+    // Impede zoom por pinça/dois dedos, mantendo a rolagem e o swipe normal com um dedo.
+    document.addEventListener('gesturestart', (event) => event.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', (event) => event.preventDefault(), { passive: false });
+    document.addEventListener('gestureend', (event) => event.preventDefault(), { passive: false });
+    document.addEventListener('touchmove', (event) => {
+      if (event.touches.length > 1) event.preventDefault();
+    }, { passive: false });
   </script>
   <style>
+    html, body { touch-action: pan-x pan-y; }
+
     :root {
       --bg: #f3f2f7;
       --text: #121218;
