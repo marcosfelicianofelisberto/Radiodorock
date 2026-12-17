@@ -1811,6 +1811,7 @@
     let floatingCommentsTimer = null;
     let floatingChatRows = [];
     let floatingChatIndex = 0;
+    let chatLoadToken = 0;
 
     const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
     const setAuthMessage = (text) => { authMessage.textContent = text; };
@@ -1860,15 +1861,23 @@
     }
 
     async function loadChat(station) {
-      if (!chatNickname) { chatMessages.innerHTML = '<div class="chat-message">Escolha um apelido para ver e enviar mensagens.</div>'; startFloatingComments([]); return; }
+      const requestToken = ++chatLoadToken;
+      const stationSlugAtRequest = station.slug;
+      startFloatingComments([]);
+      if (!chatNickname) { chatMessages.innerHTML = '<div class="chat-message">Escolha um apelido para ver e enviar mensagens.</div>'; return; }
+      chatMessages.innerHTML = '<div class="chat-message">Carregando comentários...</div>';
       try {
         const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_chat_messages?select=id%2Cvisitor_id%2Cnickname%2Cmessage%2Ccreated_at&station_slug=eq.${encodeURIComponent(station.slug)}&order=created_at.desc&limit=50`, { headers: authHeaders() });
         if (!response.ok) throw new Error('chat');
         const rows = await response.json();
-        startFloatingComments(rows.slice().reverse());
-        chatMessages.innerHTML = rows.length ? rows.reverse().map((row) => `<div class="chat-message"><strong>${escapeHtml(row.nickname)}</strong> ${escapeHtml(row.message)}${row.visitor_id === visitorId ? `<button class="chat-delete" type="button" data-message-id="${row.id}" aria-label="Excluir meu comentário">Excluir</button>` : ''}<time>${new Date(row.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('') : '<div class="chat-message">Ainda não há comentários. Seja o primeiro!</div>';
+        if (requestToken !== chatLoadToken || !current || current.slug !== stationSlugAtRequest) return;
+        const chronologicalRows = rows.slice().reverse();
+        startFloatingComments(chronologicalRows);
+        chatMessages.innerHTML = chronologicalRows.length ? chronologicalRows.map((row) => `<div class="chat-message"><strong>${escapeHtml(row.nickname)}</strong> ${escapeHtml(row.message)}${row.visitor_id === visitorId ? `<button class="chat-delete" type="button" data-message-id="${row.id}" aria-label="Excluir meu comentário">Excluir</button>` : ''}<time>${new Date(row.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('') : '<div class="chat-message">Ainda não há comentários. Seja o primeiro!</div>';
         chatMessages.scrollTop = 0;
-      } catch (error) { chatMessages.innerHTML = '<div class="chat-message">Não foi possível carregar o chat.</div>'; }
+      } catch (error) {
+        if (requestToken === chatLoadToken && current && current.slug === stationSlugAtRequest) chatMessages.innerHTML = '<div class="chat-message">Não foi possível carregar o chat.</div>';
+      }
     }
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     async function deleteChatMessage(messageId) {
