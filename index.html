@@ -2174,8 +2174,9 @@
 
     function renderAlphabetIndex() {
       alphabetLetters = [...new Set(STATIONS
-        .filter((station) => !station.card.hidden)
-        .map((station) => stationLetter(displayStationName(station.name))))];
+        .filter((station) => !station.card.hidden && !station.externalUrl)
+        .map((station) => stationLetter(displayStationName(station.name))))]
+        .sort((a, b) => a === '#' ? 1 : b === '#' ? -1 : stationNameCollator.compare(a, b));
       alphabetIndex.hidden = alphabetLetters.length < 2;
       alphabetIndex.style.setProperty('--index-progress', '0%');
       alphabetIndex.setAttribute('aria-valuemin', '1');
@@ -2205,9 +2206,13 @@
     }
 
     function jumpToPointerPosition(event) {
-      const { top, height } = alphabetIndex.getBoundingClientRect();
-      const position = Math.max(0, Math.min(1, (event.clientY - top) / height));
-      const letterIndex = Math.round(position * (alphabetLetters.length - 1));
+      if (!alphabetLetters.length) return;
+      const bounds = alphabetIndex.getBoundingClientRect();
+      const usableHeight = Math.max(bounds.height, 1);
+      const position = Math.max(0, Math.min(1, (event.clientY - bounds.top) / usableHeight));
+      const letterIndex = Math.min(alphabetLetters.length - 1, Math.round(position * (alphabetLetters.length - 1)));
+      alphabetIndex.setAttribute('aria-valuenow', String(letterIndex + 1));
+      alphabetIndex.setAttribute('aria-valuetext', alphabetLetters[letterIndex] === '#' ? 'Rádios começando por número' : `Letra ${alphabetLetters[letterIndex]}`);
       jumpToLetter(alphabetLetters[letterIndex]);
     }
 
