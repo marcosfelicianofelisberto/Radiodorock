@@ -1819,7 +1819,7 @@
         const rows = await response.json();
         startFloatingComments(rows.slice().reverse());
         chatMessages.innerHTML = rows.length ? rows.reverse().map((row) => `<div class="chat-message"><strong>${escapeHtml(row.nickname)}</strong> ${escapeHtml(row.message)}${row.visitor_id === visitorId ? `<button class="chat-delete" type="button" data-message-id="${row.id}" aria-label="Excluir meu comentário">Excluir</button>` : ''}<time>${new Date(row.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('') : '<div class="chat-message">Ainda não há comentários. Seja o primeiro!</div>';
-        chatMessages.scrollTop = chatMessages.scrollHeight;
+        chatMessages.scrollTop = 0;
       } catch (error) { chatMessages.innerHTML = '<div class="chat-message">Não foi possível carregar o chat.</div>'; }
     }
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
