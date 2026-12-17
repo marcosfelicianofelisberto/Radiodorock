@@ -692,6 +692,11 @@
       font-size: .58rem;
       font-weight: 800;
     }
+    .profile-avatar { font-size: 1.15rem; line-height: 1; }
+    .avatar-label { margin: 12px 0 6px !important; font-weight: 700; color: var(--text) !important; }
+    .avatar-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+    .avatar-option { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: var(--glass); font-size: 1.25rem; cursor: pointer; }
+    .avatar-option.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--glass)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
     .auth-dialog {
       position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px;
       background: rgba(0,0,0,.45); backdrop-filter: blur(10px);
@@ -1524,6 +1529,17 @@
       <h2>Entrar no chat</h2>
       <p>Escolha um apelido para comentar na rádio. Não é preciso criar conta.</p>
       <input id="auth-nickname" type="text" autocomplete="nickname" placeholder="Seu apelido" maxlength="40" required>
+      <p class="avatar-label">Escolha seu emote</p>
+      <div id="avatar-picker" class="avatar-picker" role="group" aria-label="Escolha um emote para o perfil">
+        <button type="button" class="avatar-option selected" data-avatar="🎧" aria-label="Fone de ouvido">🎧</button>
+        <button type="button" class="avatar-option" data-avatar="🎸" aria-label="Guitarra">🎸</button>
+        <button type="button" class="avatar-option" data-avatar="🎤" aria-label="Microfone">🎤</button>
+        <button type="button" class="avatar-option" data-avatar="🎶" aria-label="Notas musicais">🎶</button>
+        <button type="button" class="avatar-option" data-avatar="🔥" aria-label="Fogo">🔥</button>
+        <button type="button" class="avatar-option" data-avatar="⭐" aria-label="Estrela">⭐</button>
+        <button type="button" class="avatar-option" data-avatar="😎" aria-label="Óculos escuros">😎</button>
+        <button type="button" class="avatar-option" data-avatar="🤘" aria-label="Rock">🤘</button>
+      </div>
       <div class="auth-actions"><button id="auth-submit" type="submit">Entrar</button></div>
       <p id="auth-message" class="auth-message" aria-live="polite"></p>
     </form>
@@ -1720,6 +1736,7 @@
     let authSession = JSON.parse(localStorage.getItem('radio-online-auth-session') || 'null');
     let authUser = authSession?.user || null;
     let chatNickname = localStorage.getItem('radio-online-chat-nickname') || '';
+    let chatAvatar = localStorage.getItem('radio-online-chat-avatar') || '🎧';
     let authBusy = false;
 
     let audio = new Audio();
@@ -1756,6 +1773,7 @@
     const authClose = document.getElementById('auth-close');
     const authNickname = document.getElementById('auth-nickname');
     const authMessage = document.getElementById('auth-message');
+    const avatarPicker = document.getElementById('avatar-picker');
     const chatStatus = document.getElementById('chat-status');
     const chatPanel = document.getElementById('chat-panel');
     const chatToggle = document.getElementById('chat-toggle');
@@ -1787,17 +1805,21 @@
     const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
     const setAuthMessage = (text) => { authMessage.textContent = text; };
     const updateAuthUi = () => {
-      authOpen.textContent = chatNickname ? chatNickname : 'Entrar';
+      authOpen.innerHTML = chatNickname ? `<span class="profile-avatar" aria-hidden="true">${chatAvatar}</span>` : '<span class="profile-avatar" aria-hidden="true">👤</span>';
+      authOpen.setAttribute('aria-label', chatNickname ? `Perfil de ${chatNickname}` : 'Escolher apelido');
+      authOpen.title = chatNickname || 'Escolher apelido';
       chatStatus.textContent = chatNickname ? `Comentando como ${chatNickname}` : 'Entre para comentar';
       chatCompose.hidden = !chatNickname;
+      avatarPicker?.querySelectorAll('.avatar-option').forEach((option) => option.classList.toggle('selected', option.dataset.avatar === chatAvatar));
     };
-    const openAuth = () => { authDialog.hidden = false; authDialog.setAttribute('aria-hidden', 'false'); authNickname.value = chatNickname; authNickname.focus(); };
+    const openAuth = () => { authDialog.hidden = false; authDialog.setAttribute('aria-hidden', 'false'); authNickname.value = chatNickname; updateAuthUi(); authNickname.focus(); };
     const closeAuth = () => { authDialog.hidden = true; authDialog.setAttribute('aria-hidden', 'true'); };
     function authenticate() {
       const nickname = authNickname.value.trim().replace(/\s+/g, ' ');
       if (nickname.length < 2) { setAuthMessage('Digite um apelido com pelo menos 2 caracteres.'); return; }
       chatNickname = nickname.slice(0, 40);
       localStorage.setItem('radio-online-chat-nickname', chatNickname);
+      localStorage.setItem('radio-online-chat-avatar', chatAvatar);
       setAuthMessage('Apelido salvo.'); updateAuthUi(); closeAuth(); if (current) loadChat(current);
     }
     function signOut() { chatNickname = ''; localStorage.removeItem('radio-online-chat-nickname'); updateAuthUi(); if (current) loadChat(current); }
@@ -2419,7 +2441,13 @@
       setTimeout(() => radioScreenCard.classList.remove('station-change-next', 'station-change-prev'), 450);
     }
 
-    authOpen.addEventListener('click', () => chatNickname ? signOut() : openAuth());
+    avatarPicker.addEventListener('click', (event) => {
+      const option = event.target.closest('.avatar-option');
+      if (!option) return;
+      chatAvatar = option.dataset.avatar;
+      avatarPicker.querySelectorAll('.avatar-option').forEach((item) => item.classList.toggle('selected', item === option));
+    });
+    authOpen.addEventListener('click', () => openAuth());
     authClose.addEventListener('click', closeAuth);
     authDialog.addEventListener('click', (event) => { if (event.target === authDialog) closeAuth(); });
     authForm.addEventListener('submit', (event) => { event.preventDefault(); authenticate(); });
