@@ -1200,6 +1200,24 @@
       box-shadow: 0 18px 45px color-mix(in srgb, var(--screen-c1) 35%, transparent), inset 0 0 35px rgba(255,255,255,.12);
     }
 
+    .radio-screen-art[data-cover] {
+      background-size: cover;
+      background-position: center;
+    }
+
+    .radio-screen-art[data-cover]::after {
+      opacity: .58;
+      mix-blend-mode: multiply;
+      background: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.68));
+      filter: none;
+    }
+
+    .radio-screen-art[data-cover="cover-0"] { background-image: url('./covers/acdc-web.jpg'); }
+    .radio-screen-art[data-cover="cover-1"] { background-image: url('./covers/awesome-80s-web.jpg'); }
+    .radio-screen-art[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
+    .radio-screen-art[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
+    .radio-screen-art[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
+
     .radio-screen-art::before,
     .radio-screen-art::after {
       position: absolute;
@@ -2431,6 +2449,7 @@
       card.className = 'station glass';
       const coverIndex = [...station.slug].reduce((total, character) => total + character.charCodeAt(0), 0) % 5;
       card.dataset.cover = `cover-${coverIndex}`;
+      station.coverKey = card.dataset.cover;
       card.style.setProperty('--c1', station.c1);
       card.style.setProperty('--c2', station.c2);
       card.setAttribute('aria-label', station.externalUrl ? `Abrir ${displayStationName(station.name)}` : `Ouvir ${displayStationName(station.name)}`);
@@ -2713,6 +2732,7 @@
       loadChat(station);
       radioScreen.style.setProperty('--c1', station.c1);
       radioScreen.style.setProperty('--c2', station.c2);
+      radioScreenArt.dataset.cover = station.coverKey || 'cover-0';
       updateRadioNavigationLabels();
     }
 
