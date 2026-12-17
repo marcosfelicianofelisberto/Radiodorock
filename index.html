@@ -2018,6 +2018,7 @@
 
     const likeCurrentStation = () => toggleStationLike(current);
     let swipeStartX = null;
+    let swipeStartY = null;
     history.replaceState({ radioList: true }, '', `${location.pathname}${location.search}`);
 
     // Equalizador paramétrico de 10 bandas via Web Audio API.
@@ -2563,15 +2564,26 @@
     radioScreen.addEventListener('touchstart', (event) => {
       if (radioScreen.classList.contains('open') && event.touches.length === 1) {
         swipeStartX = event.touches[0].clientX;
+        swipeStartY = event.touches[0].clientY;
         radioScreenCard.style.transition = 'none';
         radioScreenPreview.style.transition = 'none';
         radioScreenPreview.style.opacity = '0';
       }
     }, { passive: true });
     radioScreen.addEventListener('touchmove', (event) => {
-      if (swipeStartX === null || !event.touches.length) return;
-      const distance = event.touches[0].clientX - swipeStartX;
-      if (Math.abs(distance) < 6) return;
+      if (swipeStartX === null || swipeStartY === null || !event.touches.length) return;
+      const deltaX = event.touches[0].clientX - swipeStartX;
+      const deltaY = event.touches[0].clientY - swipeStartY;
+      if (Math.abs(deltaX) < 8 && Math.abs(deltaY) < 8) return;
+      if (Math.abs(deltaY) > Math.abs(deltaX)) {
+        swipeStartX = null;
+        swipeStartY = null;
+        radioScreenCard.style.transition = 'transform .2s ease';
+        radioScreenCard.style.transform = '';
+        radioScreenPreview.style.opacity = '0';
+        return;
+      }
+      const distance = deltaX;
       const direction = distance < 0 ? 1 : -1;
       const progress = Math.min(Math.abs(distance) / Math.max(window.innerWidth, 1), 1);
       const previewStation = getAdjacentStation(direction);
@@ -2585,6 +2597,7 @@
       if (swipeStartX === null || !event.changedTouches.length) return;
       const distance = event.changedTouches[0].clientX - swipeStartX;
       swipeStartX = null;
+      swipeStartY = null;
       const direction = distance < 0 ? 1 : -1;
       if (Math.abs(distance) < 48) {
         radioScreenCard.style.transition = 'transform .25s ease';
@@ -2603,6 +2616,7 @@
     }, { passive: true });
     radioScreen.addEventListener('touchcancel', () => {
       swipeStartX = null;
+      swipeStartY = null;
       radioScreenCard.style.transition = 'transform .25s ease';
       radioScreenCard.style.transform = '';
       radioScreenPreview.style.transition = 'transform .25s ease';
