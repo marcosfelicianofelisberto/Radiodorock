@@ -1432,6 +1432,7 @@
     <div class="section-title">Estações <small id="station-count"></small></div>
     <div class="filters" id="genre-filters" role="tablist" aria-label="Filtrar por gênero">
       <button type="button" class="chip active" data-genre="all">Todas</button>
+      <button type="button" class="chip" data-genre="favorites">♥ Favoritos</button>
       <button type="button" class="chip" data-genre="rock">Rock</button>
       <button type="button" class="chip" data-genre="electronic">Eletrônica</button>
       <button type="button" class="chip" data-genre="megafunk">Mega Funk</button>
@@ -1688,7 +1689,7 @@
         const cardLike = station.card.querySelector('.station-likes');
         if (cardLike) {
           cardLike.classList.toggle('liked', liked);
-          cardLike.setAttribute('aria-label', liked ? `Curtida: ${count} curtidas` : `Curtir ${station.name}: ${count} curtidas`);
+          cardLike.setAttribute('aria-label', liked ? `Remover curtida de ${station.name}: ${count} curtidas` : `Curtir ${station.name}: ${count} curtidas`);
           cardLike.querySelector('.station-likes-heart').textContent = liked ? '♥' : '♡';
           cardLike.querySelector('.station-likes-count').textContent = count.toLocaleString('pt-BR');
         }
@@ -1697,7 +1698,7 @@
         radioScreenLike.classList.toggle('liked', liked);
         radioScreenLikeHeart.textContent = liked ? '♥' : '♡';
         radioScreenLikeCount.textContent = count.toLocaleString('pt-BR');
-        radioScreenLike.setAttribute('aria-label', liked ? `Curtida: ${count} curtidas` : `Curtir esta rádio: ${count} curtidas`);
+        radioScreenLike.setAttribute('aria-label', liked ? `Remover curtida: ${count} curtidas` : `Curtir esta rádio: ${count} curtidas`);
       }
     };
 
@@ -1708,34 +1709,39 @@
         const rows = await response.json();
         rows.forEach((row) => likeCounts.set(row.station_slug, Number(row.like_count) || 0));
         STATIONS.forEach((station) => { station.liked = likedStations.has(station.slug); updateLikeUi(station); });
+        applyFilters();
       } catch (error) {
         console.warn('Curtidas indisponíveis no momento', error);
       }
     }
 
-    async function likeStation(station) {
-      if (!station || station.liked) return;
+    async function toggleStationLike(station) {
+      if (!station) return;
       if (station === current) radioScreenLike.disabled = true;
       try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/register_radio_like`, {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/toggle_radio_like`, {
           method: 'POST', headers: likeHeaders,
           body: JSON.stringify({ p_station_slug: station.slug, p_visitor_id: visitorId })
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const result = await response.json();
-        station.liked = true;
-        likedStations.add(station.slug);
+        const payload = await response.json();
+        const result = Array.isArray(payload) ? payload[0] : payload;
+        const liked = Boolean(result?.liked);
+        station.liked = liked;
+        if (liked) likedStations.add(station.slug);
+        else likedStations.delete(station.slug);
         localStorage.setItem('radio-online-liked-stations', JSON.stringify([...likedStations]));
-        likeCounts.set(station.slug, Number(result) || likeCounts.get(station.slug) || 0);
+        likeCounts.set(station.slug, Number(result?.like_count) || 0);
         updateLikeUi(station);
+        if (genreFilter === 'favorites') applyFilters();
       } catch (error) {
-        console.warn('Não foi possível registrar a curtida', error);
+        console.warn('Não foi possível alterar a curtida', error);
       } finally {
         if (station === current) radioScreenLike.disabled = false;
       }
     }
 
-    const likeCurrentStation = () => likeStation(current);
+    const likeCurrentStation = () => toggleStationLike(current);
     let swipeStartX = null;
     history.replaceState({ radioList: true }, '', `${location.pathname}${location.search}`);
 
@@ -1956,8 +1962,8 @@
       const handleCardLike = (event) => {
         event.preventDefault();
         event.stopPropagation();
-        if (station.externalUrl || station.liked) return;
-        likeStation(station);
+        if (station.externalUrl) return;
+        toggleStationLike(station);
       };
       cardLike.addEventListener('click', handleCardLike);
       cardLike.addEventListener('keydown', (event) => {
@@ -2090,7 +2096,9 @@
     function applyFilters() {
       let visibleCount = 0;
       STATIONS.forEach((station) => {
-        const genreMatches = genreFilter === 'all' || stationGenre(station) === genreFilter;
+        const genreMatches = genreFilter === 'all'
+          || (genreFilter === 'favorites' && station.liked)
+          || stationGenre(station) === genreFilter;
         station.card.hidden = !genreMatches;
         if (!station.card.hidden) visibleCount++;
       });
