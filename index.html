@@ -148,9 +148,19 @@
       background: linear-gradient(135deg, #ff3d5a, #7c3aed);
       color: #fff;
       font-size: 0.95rem;
+      animation: brandRadioPulse 2.2s ease-in-out infinite;
+      box-shadow: 0 0 0 rgba(255,61,90,0);
     }
 
-    .brand-logo svg { width: 21px; height: 21px; }
+    .brand-logo svg { width: 21px; height: 21px; animation: brandRadioIcon 2.2s ease-in-out infinite; }
+    @keyframes brandRadioPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(255,61,90,0); }
+      50% { transform: scale(1.08); box-shadow: 0 0 18px color-mix(in srgb, #ff3d5a 55%, transparent); }
+    }
+    @keyframes brandRadioIcon {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-1px) rotate(-5deg); }
+    }
     .brand-name { white-space: nowrap; }
 
     .icon-btn {
