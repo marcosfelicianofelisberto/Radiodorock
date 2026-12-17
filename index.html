@@ -694,7 +694,7 @@
     .floating-comment strong { color: var(--screen-c1); }
     @keyframes floatingCommentIn { 0% { opacity: 0; transform: translateY(70px) scale(.86); } 12% { opacity: 1; transform: translateY(35px) scale(1); } 78% { opacity: .92; transform: translateY(-115px) scale(1.02); } 100% { opacity: 0; transform: translateY(-205px) scale(.94); } }
 
-    .chat-panel { position: absolute; z-index: 5; top: 14px; left: 60px; right: 60px; max-height: min(260px, 42vh); overflow-y: auto; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--screen-c1) 30%, var(--border)); border-radius: 18px; text-align: left; background: color-mix(in srgb, var(--glass-strong) 94%, var(--screen-c2)); }
+    .chat-panel { position: absolute; z-index: 40; top: max(58px, calc(env(safe-area-inset-top) + 52px)); left: 16px; right: 16px; max-height: min(260px, 42vh); overflow-y: auto; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--screen-c1) 30%, var(--border)); border-radius: 18px; text-align: left; background: color-mix(in srgb, var(--glass-strong) 94%, var(--screen-c2)); }
     .chat-panel.collapsed .chat-messages, .chat-panel.collapsed .chat-compose { display: none; }
     .chat-panel.collapsed { padding: 0; border-color: transparent; background: transparent; overflow: visible; }
     .chat-toggle { border: 0; border-radius: 999px; padding: 7px 11px; background: color-mix(in srgb, var(--screen-c1) 16%, var(--glass-strong)); color: var(--text); font: inherit; font-size: .75rem; font-weight: 800; cursor: pointer; }
@@ -1510,6 +1510,11 @@
   </section>
 
   <section id="radio-screen" class="radio-screen" aria-hidden="true" aria-labelledby="radio-screen-title">
+      <div id="chat-panel" class="chat-panel collapsed">
+        <div class="chat-header"><span><span class="chat-title">Chat da rádio</span><span id="chat-status" class="chat-status">Entre para comentar</span></span><button id="chat-toggle" class="chat-toggle" type="button" aria-expanded="false">Abrir chat</button></div>
+        <div id="chat-messages" class="chat-messages"><div class="chat-message">Faça login para ver e enviar mensagens.</div></div>
+        <form id="chat-compose" class="chat-compose" hidden><input id="chat-input" maxlength="500" placeholder="Escreva um comentário..." required><button type="submit">Enviar</button></form>
+      </div>
     <div id="radio-screen-preview" class="radio-screen-preview" aria-hidden="true">
       <div id="radio-screen-preview-art" class="radio-screen-preview-art"></div>
       <p class="radio-screen-preview-label">Rádio ao vivo</p>
@@ -1553,11 +1558,6 @@
         <button id="radio-screen-play" class="radio-screen-play" type="button">Ouvir agora</button>
         <button id="radio-screen-like" class="radio-like-button" type="button" aria-label="Curtir esta rádio"><span class="radio-like-heart" aria-hidden="true">♡</span><span class="radio-like-count">0</span></button>
         <button id="radio-screen-back" class="radio-screen-back" type="button">Voltar para rádios</button>
-      </div>
-      <div id="chat-panel" class="chat-panel collapsed">
-        <div class="chat-header"><span><span class="chat-title">Chat da rádio</span><span id="chat-status" class="chat-status">Entre para comentar</span></span><button id="chat-toggle" class="chat-toggle" type="button" aria-expanded="false">Abrir chat</button></div>
-        <div id="chat-messages" class="chat-messages"><div class="chat-message">Faça login para ver e enviar mensagens.</div></div>
-        <form id="chat-compose" class="chat-compose" hidden><input id="chat-input" maxlength="500" placeholder="Escreva um comentário..." required><button type="submit">Enviar</button></form>
       </div>
     </div>
   </section>
