@@ -795,9 +795,10 @@
       inset: 0;
       z-index: 30;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      padding: 24px;
+      overflow-y: auto;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
       touch-action: pan-y;
       --screen-c1: var(--c1, #ff3d5a);
       --screen-c2: var(--c2, #a855f7);
@@ -826,6 +827,7 @@
       border: 1px solid color-mix(in srgb, var(--screen-c1) 42%, var(--border));
       background: linear-gradient(145deg, color-mix(in srgb, var(--screen-c1) 16%, var(--glass-strong)), color-mix(in srgb, var(--screen-c2) 12%, var(--glass-strong)));
       box-shadow: 0 24px 80px color-mix(in srgb, var(--screen-c1) 20%, rgba(0, 0, 0, 0.35));
+      margin: auto 0;
       transform: translateY(16px) scale(0.98);
       transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1);
     }
@@ -1488,11 +1490,10 @@
   <section id="auth-dialog" class="auth-dialog" hidden aria-hidden="true">
     <form id="auth-form" class="auth-box">
       <button id="auth-close" class="radio-screen-close" type="button" aria-label="Fechar login">×</button>
-      <h2>Entrar na Rádio online</h2>
-      <p>Entre para participar do chat e usar seus favoritos.</p>
-      <input id="auth-email" type="email" autocomplete="email" placeholder="Seu e-mail" required>
-      <input id="auth-password" type="password" autocomplete="current-password" placeholder="Senha (mínimo de 6 caracteres)" minlength="6" required>
-      <div class="auth-actions"><button id="auth-submit" type="submit">Entrar</button><button id="auth-signup" type="button">Criar conta</button></div>
+      <h2>Entrar no chat</h2>
+      <p>Escolha um apelido para comentar na rádio. Não é preciso criar conta.</p>
+      <input id="auth-nickname" type="text" autocomplete="nickname" placeholder="Seu apelido" maxlength="40" required>
+      <div class="auth-actions"><button id="auth-submit" type="submit">Entrar</button></div>
       <p id="auth-message" class="auth-message" aria-live="polite"></p>
     </form>
   </section>
@@ -1685,6 +1686,7 @@
     const likeHeaders = { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' };
     let authSession = JSON.parse(localStorage.getItem('radio-online-auth-session') || 'null');
     let authUser = authSession?.user || null;
+    let chatNickname = localStorage.getItem('radio-online-chat-nickname') || '';
     let authBusy = false;
 
     let audio = new Audio();
@@ -1719,9 +1721,7 @@
     const authDialog = document.getElementById('auth-dialog');
     const authForm = document.getElementById('auth-form');
     const authClose = document.getElementById('auth-close');
-    const authEmail = document.getElementById('auth-email');
-    const authPassword = document.getElementById('auth-password');
-    const authSignup = document.getElementById('auth-signup');
+    const authNickname = document.getElementById('auth-nickname');
     const authMessage = document.getElementById('auth-message');
     const chatStatus = document.getElementById('chat-status');
     const chatMessages = document.getElementById('chat-messages');
@@ -1745,31 +1745,26 @@
     let current = null;
     let radioScreenHistoryEntry = false;
 
-    const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${authSession?.access_token || SUPABASE_PUBLISHABLE_KEY}`, 'Content-Type': 'application/json' });
+    const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
     const setAuthMessage = (text) => { authMessage.textContent = text; };
     const updateAuthUi = () => {
-      authOpen.textContent = authUser ? 'Sair' : 'Entrar';
-      chatStatus.textContent = authUser ? `Conectado como ${authUser.email || 'Ouvinte'}` : 'Entre para comentar';
-      chatCompose.hidden = !authUser;
+      authOpen.textContent = chatNickname ? chatNickname : 'Entrar';
+      chatStatus.textContent = chatNickname ? `Comentando como ${chatNickname}` : 'Entre para comentar';
+      chatCompose.hidden = !chatNickname;
     };
-    const openAuth = () => { authDialog.hidden = false; authDialog.setAttribute('aria-hidden', 'false'); authEmail.focus(); };
+    const openAuth = () => { authDialog.hidden = false; authDialog.setAttribute('aria-hidden', 'false'); authNickname.value = chatNickname; authNickname.focus(); };
     const closeAuth = () => { authDialog.hidden = true; authDialog.setAttribute('aria-hidden', 'true'); };
-    async function authenticate(mode) {
-      if (authBusy) return;
-      authBusy = true; setAuthMessage('Aguarde...');
-      const endpoint = mode === 'signup' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
-      try {
-        const response = await fetch(`${SUPABASE_URL}${endpoint}`, { method: 'POST', headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: authEmail.value.trim(), password: authPassword.value }) });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error_description || data.msg || data.message || 'Não foi possível entrar.');
-        if (mode === 'signup' && !data.access_token) { setAuthMessage('Conta criada. Verifique seu e-mail para confirmar o cadastro.'); return; }
-        authSession = data; authUser = data.user; localStorage.setItem('radio-online-auth-session', JSON.stringify(data));
-        setAuthMessage('Login realizado.'); updateAuthUi(); closeAuth(); if (current) loadChat(current);
-      } catch (error) { setAuthMessage(error.message); } finally { authBusy = false; }
+    function authenticate() {
+      const nickname = authNickname.value.trim().replace(/\s+/g, ' ');
+      if (nickname.length < 2) { setAuthMessage('Digite um apelido com pelo menos 2 caracteres.'); return; }
+      chatNickname = nickname.slice(0, 40);
+      localStorage.setItem('radio-online-chat-nickname', chatNickname);
+      setAuthMessage('Apelido salvo.'); updateAuthUi(); closeAuth(); if (current) loadChat(current);
     }
-    function signOut() { authSession = null; authUser = null; localStorage.removeItem('radio-online-auth-session'); updateAuthUi(); if (current) loadChat(current); }
+    function signOut() { chatNickname = ''; localStorage.removeItem('radio-online-chat-nickname'); updateAuthUi(); if (current) loadChat(current); }
+
     async function loadChat(station) {
-      if (!authUser) { chatMessages.innerHTML = '<div class="chat-message">Faça login para ver e enviar mensagens.</div>'; return; }
+      if (!chatNickname) { chatMessages.innerHTML = '<div class="chat-message">Escolha um apelido para ver e enviar mensagens.</div>'; return; }
       try {
         const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_chat_messages?select=nickname%2Cmessage%2Ccreated_at&station_slug=eq.${encodeURIComponent(station.slug)}&order=created_at.desc&limit=50`, { headers: authHeaders() });
         if (!response.ok) throw new Error('chat');
@@ -1780,8 +1775,8 @@
     }
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     async function sendChatMessage(event) {
-      event.preventDefault(); if (!authUser || !current || !chatInput.value.trim()) return;
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_chat_messages`, { method: 'POST', headers: { ...authHeaders(), Prefer: 'return=minimal' }, body: JSON.stringify({ station_slug: current.slug, user_id: authUser.id, nickname: (authUser.user_metadata?.nickname || authUser.email?.split('@')[0] || 'Ouvinte').slice(0, 40), message: chatInput.value.trim() }) });
+      event.preventDefault(); if (!chatNickname || !current || !chatInput.value.trim()) return;
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_chat_messages`, { method: 'POST', headers: { ...authHeaders(), Prefer: 'return=minimal' }, body: JSON.stringify({ station_slug: current.slug, visitor_id: visitorId, nickname: chatNickname, message: chatInput.value.trim() }) });
       if (response.ok) { chatInput.value = ''; loadChat(current); } else { chatStatus.textContent = 'Não foi possível enviar'; }
     }
 
@@ -2346,11 +2341,10 @@
       setTimeout(() => radioScreenCard.classList.remove('station-change-next', 'station-change-prev'), 450);
     }
 
-    authOpen.addEventListener('click', () => authUser ? signOut() : openAuth());
+    authOpen.addEventListener('click', () => chatNickname ? signOut() : openAuth());
     authClose.addEventListener('click', closeAuth);
     authDialog.addEventListener('click', (event) => { if (event.target === authDialog) closeAuth(); });
-    authForm.addEventListener('submit', (event) => { event.preventDefault(); authenticate('login'); });
-    authSignup.addEventListener('click', () => authenticate('signup'));
+    authForm.addEventListener('submit', (event) => { event.preventDefault(); authenticate(); });
     chatCompose.addEventListener('submit', sendChatMessage);
     updateAuthUi();
 
