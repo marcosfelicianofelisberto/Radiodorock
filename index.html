@@ -1137,27 +1137,31 @@
     .visualizer-bar {
       width: 8%;
       min-height: 12px;
-      height: 24%;
+      height: 68%;
       border-radius: 999px;
       background: #fff;
       box-shadow: 0 0 14px color-mix(in srgb, var(--screen-c1) 65%, transparent);
+      transform: scaleY(.28);
       transform-origin: center;
-      transition: height 80ms ease-out;
+      will-change: transform;
     }
 
     .radio-screen-art.is-playing .visualizer-bar {
-      animation: visualizerFallback 680ms ease-in-out infinite alternate;
+      animation: visualizerWave 1.8s ease-in-out infinite;
       animation-delay: var(--bar-delay);
     }
 
     .radio-screen-art:not(.is-playing) .visualizer-bar {
-      height: 12%;
+      transform: scaleY(.18);
       animation-play-state: paused;
     }
 
-    @keyframes visualizerFallback {
-      from { height: 18%; }
-      to { height: 82%; }
+    @keyframes visualizerWave {
+      0%, 100% { transform: scaleY(.22); }
+      18% { transform: scaleY(.56); }
+      38% { transform: scaleY(.92); }
+      56% { transform: scaleY(.42); }
+      76% { transform: scaleY(.78); }
     }
 
     @keyframes kaleidoscopeDrift {
