@@ -1527,7 +1527,7 @@
     <div id="floating-comments" class="floating-comments" aria-live="polite" aria-atomic="true"></div>
     <div class="radio-screen-card" role="dialog" aria-modal="true">
       <div id="chat-panel" class="chat-panel collapsed">
-        <div class="chat-header"><span><span class="chat-title">Chat</span><span id="chat-status" class="chat-status">Entre para comentar</span></span><button id="chat-toggle" class="chat-toggle" type="button" aria-expanded="false">Chat</button></div>
+        <div class="chat-header"><span id="chat-status" class="chat-status" hidden></span><button id="chat-toggle" class="chat-toggle" type="button" aria-expanded="false">Abrir chat</button></div>
         <div id="chat-messages" class="chat-messages"><div class="chat-message">Faça login para ver e enviar mensagens.</div></div>
         <form id="chat-compose" class="chat-compose" hidden><input id="chat-input" maxlength="500" placeholder="Escreva um comentário..." required><button type="submit">Enviar</button></form>
       </div>
@@ -2399,7 +2399,7 @@
     authForm.addEventListener('submit', (event) => { event.preventDefault(); authenticate(); });
     chatToggle.addEventListener('click', () => {
       const open = chatPanel.classList.toggle('collapsed') === false;
-      chatToggle.textContent = open ? 'Fechar' : 'Chat';
+      chatToggle.textContent = open ? 'Fechar chat' : 'Abrir chat';
       chatToggle.setAttribute('aria-expanded', String(open));
       if (open && current) loadChat(current);
     });
