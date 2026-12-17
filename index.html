@@ -1698,6 +1698,7 @@
     };
     const visitorId = getVisitorId();
     const stationSlug = (station) => station.name.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120);
+    const displayStationName = (name) => name.replace(/^\s*(?:\d+\s*[.)-]?\s*)+/, '').replace(/^\s*[.)]\s*/, '').trim() || name;
     const likeCounts = new Map();
     const likedStations = new Set(JSON.parse(localStorage.getItem('radio-online-liked-stations') || '[]'));
     const likeHeaders = { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' };
@@ -1845,7 +1846,7 @@
         const cardLike = station.card.querySelector('.station-likes');
         if (cardLike) {
           cardLike.classList.toggle('liked', liked);
-          cardLike.setAttribute('aria-label', liked ? `Remover curtida de ${station.name}: ${count} curtidas` : `Curtir ${station.name}: ${count} curtidas`);
+          cardLike.setAttribute('aria-label', liked ? `Remover curtida de ${displayStationName(station.name)}: ${count} curtidas` : `Curtir ${displayStationName(station.name)}: ${count} curtidas`);
           cardLike.querySelector('.station-likes-heart').textContent = liked ? '♥' : '♡';
           cardLike.querySelector('.station-likes-count').textContent = count.toLocaleString('pt-BR');
         }
@@ -2101,7 +2102,7 @@
       card.className = 'station glass';
       card.style.setProperty('--c1', station.c1);
       card.style.setProperty('--c2', station.c2);
-      card.setAttribute('aria-label', station.externalUrl ? `Abrir ${station.name}` : `Ouvir ${station.name}`);
+      card.setAttribute('aria-label', station.externalUrl ? `Abrir ${displayStationName(station.name)}` : `Ouvir ${displayStationName(station.name)}`);
       card.innerHTML = `
         <span class="station-top">
           <span class="station-tag">${station.genre}</span>
@@ -2109,7 +2110,7 @@
         </span>
         <span class="station-bottom">
           <span class="station-genre-sm">${station.genre}</span>
-          <span class="station-name">${station.name}</span>
+          <span class="station-name">${displayStationName(station.name)}</span>
           <span class="station-source">${station.source}</span>
           <span class="station-likes" role="button" tabindex="0" aria-label="Curtir ${station.name}: 0 curtidas"><span class="station-likes-heart" aria-hidden="true">♡</span><span class="station-likes-count">0</span></span>
         </span>
@@ -2138,7 +2139,7 @@
 
     let alphabetIndicatorTimeout;
     function updateAlphabetSelection(station, showIndicator) {
-      const letter = stationLetter(station.name);
+      const letter = stationLetter(displayStationName(station.name));
       [alphabetIndex, alphabetIndicator].forEach((element) => {
         element.style.setProperty('--radio-color-primary', station.c1);
         element.style.setProperty('--radio-color-secondary', station.c2);
@@ -2174,7 +2175,7 @@
     function renderAlphabetIndex() {
       alphabetLetters = [...new Set(STATIONS
         .filter((station) => !station.card.hidden)
-        .map((station) => stationLetter(station.name)))];
+        .map((station) => stationLetter(displayStationName(station.name))))];
       alphabetIndex.hidden = alphabetLetters.length < 2;
       alphabetIndex.style.setProperty('--index-progress', '0%');
       alphabetIndex.setAttribute('aria-valuemin', '1');
@@ -2343,8 +2344,8 @@
     }
 
     function updateRadioScreen(station) {
-      radioScreenTitle.textContent = station.name;
-      radioScreenSubtitle.textContent = `Tocando agora · ${station.name}`;
+      radioScreenTitle.textContent = displayStationName(station.name);
+      radioScreenSubtitle.textContent = `Tocando agora · ${displayStationName(station.name)}`;
       radioScreenTrack.textContent = `${station.genre} · ${station.source}`;
       updateLikeUi(station);
       loadChat(station);
@@ -2362,9 +2363,9 @@
 
     function updateRadioPreview(station, direction) {
       if (!station) return;
-      radioScreenPreviewTitle.textContent = station.name;
+      radioScreenPreviewTitle.textContent = displayStationName(station.name);
       radioScreenPreviewSubtitle.textContent = `${station.genre} · ${station.source}`;
-      radioScreenPreviewTrack.textContent = `Transmissão ao vivo · ${station.name}`;
+      radioScreenPreviewTrack.textContent = `Transmissão ao vivo · ${displayStationName(station.name)}`;
       radioScreenPreview.style.setProperty('--preview-c1', station.c1);
       radioScreenPreview.style.setProperty('--preview-c2', station.c2);
       radioScreenPreview.style.setProperty('--screen-c1', station.c1);
@@ -2514,8 +2515,8 @@
 
       player.classList.add('visible');
       nowLabel.textContent = 'Tocando agora';
-      nowName.textContent = station.name;
-      nowPlaying.textContent = station.name;
+      nowName.textContent = displayStationName(station.name);
+      nowPlaying.textContent = displayStationName(station.name);
       updateRadioScreen(station);
       setRadioScreenOpen(true);
       if (changingStation && animate) animateStationChange(transitionDirection);
