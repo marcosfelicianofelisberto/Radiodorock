@@ -695,6 +695,9 @@
     @keyframes floatingCommentIn { 0% { opacity: 0; transform: translateY(70px) scale(.86); } 12% { opacity: 1; transform: translateY(35px) scale(1); } 78% { opacity: .92; transform: translateY(-115px) scale(1.02); } 100% { opacity: 0; transform: translateY(-205px) scale(.94); } }
 
     .chat-panel { margin-top: 18px; padding: 14px; border: 1px solid color-mix(in srgb, var(--screen-c1) 30%, var(--border)); border-radius: 18px; text-align: left; background: color-mix(in srgb, var(--screen-c2) 8%, transparent); }
+    .chat-panel.collapsed .chat-messages, .chat-panel.collapsed .chat-compose { display: none; }
+    .chat-panel.collapsed { padding-bottom: 10px; }
+    .chat-toggle { border: 0; border-radius: 999px; padding: 7px 11px; background: color-mix(in srgb, var(--screen-c1) 16%, var(--glass-strong)); color: var(--text); font: inherit; font-size: .75rem; font-weight: 800; cursor: pointer; }
     .chat-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .chat-title { font-weight: 800; }
     .chat-status { color: var(--muted); font-size: .75rem; }
@@ -1551,8 +1554,8 @@
         <button id="radio-screen-like" class="radio-like-button" type="button" aria-label="Curtir esta rádio"><span class="radio-like-heart" aria-hidden="true">♡</span><span class="radio-like-count">0</span></button>
         <button id="radio-screen-back" class="radio-screen-back" type="button">Voltar para rádios</button>
       </div>
-      <div class="chat-panel">
-        <div class="chat-header"><span class="chat-title">Chat da rádio</span><span id="chat-status" class="chat-status">Entre para comentar</span></div>
+      <div id="chat-panel" class="chat-panel collapsed">
+        <div class="chat-header"><span><span class="chat-title">Chat da rádio</span><span id="chat-status" class="chat-status">Entre para comentar</span></span><button id="chat-toggle" class="chat-toggle" type="button" aria-expanded="false">Abrir chat</button></div>
         <div id="chat-messages" class="chat-messages"><div class="chat-message">Faça login para ver e enviar mensagens.</div></div>
         <form id="chat-compose" class="chat-compose" hidden><input id="chat-input" maxlength="500" placeholder="Escreva um comentário..." required><button type="submit">Enviar</button></form>
       </div>
@@ -1733,6 +1736,8 @@
     const authNickname = document.getElementById('auth-nickname');
     const authMessage = document.getElementById('auth-message');
     const chatStatus = document.getElementById('chat-status');
+    const chatPanel = document.getElementById('chat-panel');
+    const chatToggle = document.getElementById('chat-toggle');
     const chatMessages = document.getElementById('chat-messages');
     const chatCompose = document.getElementById('chat-compose');
     const chatInput = document.getElementById('chat-input');
@@ -2392,6 +2397,12 @@
     authClose.addEventListener('click', closeAuth);
     authDialog.addEventListener('click', (event) => { if (event.target === authDialog) closeAuth(); });
     authForm.addEventListener('submit', (event) => { event.preventDefault(); authenticate(); });
+    chatToggle.addEventListener('click', () => {
+      const open = chatPanel.classList.toggle('collapsed') === false;
+      chatToggle.textContent = open ? 'Fechar chat' : 'Abrir chat';
+      chatToggle.setAttribute('aria-expanded', String(open));
+      if (open && current) loadChat(current);
+    });
     chatCompose.addEventListener('submit', sendChatMessage);
     chatMessages.addEventListener('click', (event) => {
       const button = event.target.closest('.chat-delete');
