@@ -696,7 +696,7 @@
 
     .chat-panel { position: absolute; z-index: 5; top: 58px; left: 16px; right: 16px; max-height: min(260px, 42vh); overflow-y: auto; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--screen-c1) 30%, var(--border)); border-radius: 18px; text-align: left; background: color-mix(in srgb, var(--glass-strong) 94%, var(--screen-c2)); }
     .chat-panel.collapsed .chat-messages, .chat-panel.collapsed .chat-compose { display: none; }
-    .chat-panel.collapsed { top: auto; bottom: 18px; left: 50%; right: auto; width: auto; max-height: none; padding: 0; border-color: transparent; background: transparent; overflow: visible; transform: translateX(-50%); }
+    .chat-panel.collapsed { position: relative; top: auto; right: auto; bottom: auto; left: auto; width: auto; max-height: none; margin: 14px auto 0; padding: 0; border-color: transparent; background: transparent; overflow: visible; transform: none; }
     .chat-toggle { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid color-mix(in srgb, var(--screen-c1) 45%, var(--border)); border-radius: 50%; background: linear-gradient(135deg, var(--screen-c1), var(--screen-c2)); color: #fff; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--screen-c1) 30%, transparent); }
     .chat-toggle svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .chat-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -1527,11 +1527,6 @@
     </div>
     <div id="floating-comments" class="floating-comments" aria-live="polite" aria-atomic="true"></div>
     <div class="radio-screen-card" role="dialog" aria-modal="true">
-      <div id="chat-panel" class="chat-panel collapsed">
-        <div class="chat-header"><span id="chat-status" class="chat-status" hidden></span><button id="chat-toggle" class="chat-toggle" type="button" aria-label="Abrir chat" title="Abrir chat" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2h7A3.5 3.5 0 0 1 19 5.5v5a3.5 3.5 0 0 1-3.5 3.5H12l-4.5 4v-4.08A3.5 3.5 0 0 1 5 10.5z"/><path d="M8 8h8M8 11h5"/></svg></button></div>
-        <div id="chat-messages" class="chat-messages"><div class="chat-message">Faça login para ver e enviar mensagens.</div></div>
-        <form id="chat-compose" class="chat-compose" hidden><input id="chat-input" maxlength="500" placeholder="Escreva um comentário..." required><button type="submit">Enviar</button></form>
-      </div>
       <button id="radio-screen-close" class="radio-screen-close" type="button" aria-label="Fechar tela da rádio">×</button>
       <div id="radio-screen-art" class="radio-screen-art">
         <div class="radio-screen-nav" aria-label="Trocar de rádio">
@@ -1559,6 +1554,11 @@
         <button id="radio-screen-play" class="radio-screen-play" type="button">Ouvir agora</button>
         <button id="radio-screen-like" class="radio-like-button" type="button" aria-label="Curtir esta rádio"><span class="radio-like-heart" aria-hidden="true">♡</span><span class="radio-like-count">0</span></button>
         <button id="radio-screen-back" class="radio-screen-back" type="button">Voltar para rádios</button>
+      </div>
+      <div id="chat-panel" class="chat-panel collapsed">
+        <div class="chat-header"><span id="chat-status" class="chat-status" hidden></span><button id="chat-toggle" class="chat-toggle" type="button" aria-label="Abrir chat" title="Abrir chat" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2h7A3.5 3.5 0 0 1 19 5.5v5a3.5 3.5 0 0 1-3.5 3.5H12l-4.5 4v-4.08A3.5 3.5 0 0 1 5 10.5z"/><path d="M8 8h8M8 11h5"/></svg></button></div>
+        <div id="chat-messages" class="chat-messages"><div class="chat-message">Faça login para ver e enviar mensagens.</div></div>
+        <form id="chat-compose" class="chat-compose" hidden><input id="chat-input" maxlength="500" placeholder="Escreva um comentário..." required><button type="submit">Enviar</button></form>
       </div>
     </div>
   </section>
