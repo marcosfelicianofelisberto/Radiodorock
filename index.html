@@ -309,20 +309,10 @@
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      background:
-        radial-gradient(circle, var(--c1, #ff3d5a) 0 17%, #111 17.5% 19%, transparent 19.5%),
-        repeating-radial-gradient(circle, #151518 0 2px, #1d1d22 2px 4px);
+      background: url('./vinyl-realistic-512.png') center / contain no-repeat;
       box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
       animation: spin 4s linear infinite;
       animation-play-state: paused;
-    }
-
-    .vinyl::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent 40%, transparent 60%, rgba(255, 255, 255, 0.08));
     }
 
     body.is-playing .vinyl {
