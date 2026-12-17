@@ -449,43 +449,6 @@
       border-color: transparent;
     }
 
-    .top-note {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 0 0 14px;
-      padding: 12px 16px;
-      border-radius: 18px;
-      border: 1px solid color-mix(in srgb, #f97316 35%, var(--glass-border));
-      background: color-mix(in srgb, #f97316 9%, var(--glass-strong));
-      box-shadow: var(--shadow);
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .top-note[hidden] {
-      display: none;
-    }
-
-    .top-note-fire {
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f97316, #ef4444);
-      font-size: 1.15rem;
-      box-shadow: 0 10px 22px -10px #ef4444;
-    }
-
-    .top-note-text strong {
-      display: block;
-      color: var(--text);
-      font-family: 'Space Grotesk', 'Inter', sans-serif;
-      font-size: 0.98rem;
-    }
-
     .alphabet-index[hidden] {
       display: none;
     }
@@ -1727,10 +1690,6 @@
       <button type="button" class="chip" data-genre="sertanejo">Sertanejo</button>
       <button type="button" class="chip" data-genre="reggae">Reggae</button>
     </div>
-    <div id="top-note" class="top-note" hidden>
-      <span class="top-note-fire" aria-hidden="true">🔥</span>
-      <span class="top-note-text"><strong>Mais tocadas</strong>As 10 rádios mais ouvidas do momento, pelo número de reproduções e curtidas de todo mundo.</span>
-    </div>
     <main id="stations" class="stations"></main>
 
     <footer>Obrigado por ouvir comigo.</footer>
@@ -2601,7 +2560,6 @@
       const topMode = genreFilter === 'top';
       const ranking = topMode ? getTopStations() : [];
       const rankBySlug = new Map(ranking.map((station, index) => [station.slug, index + 1]));
-      document.getElementById('top-note').hidden = !topMode;
       alphabetIndex.hidden = topMode;
       // No ranking os cartões ficam na ordem das mais tocadas; nos outros modos, A-Z
       (topMode ? ranking : STATIONS).forEach((station) => stationsEl.appendChild(station.card));
