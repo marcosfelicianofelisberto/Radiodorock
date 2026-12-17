@@ -139,6 +139,7 @@
     }
 
     .brand-logo {
+      flex: 0 0 30px;
       display: grid;
       place-items: center;
       width: 30px;
@@ -148,6 +149,9 @@
       color: #fff;
       font-size: 0.95rem;
     }
+
+    .brand-logo svg { width: 21px; height: 21px; }
+    .brand-name { white-space: nowrap; }
 
     .icon-btn {
       display: inline-flex;
@@ -193,6 +197,8 @@
     @media (max-width: 560px) {
       .eq-header-toggle { width: 42px; padding: 0; }
       .eq-header-toggle .eq-header-label { display: none; }
+      .auth-button { max-width: 86px; padding: 0 10px; }
+      .brand { gap: 7px; font-size: .95rem; }
     }
 
     .theme-toggle { flex: 0 0 42px; }
@@ -675,6 +681,10 @@
 
     .auth-button {
       width: auto;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       padding: 0 14px;
       border-radius: 999px;
       font-size: .8rem;
@@ -1451,7 +1461,7 @@
 
   <div class="container">
     <header class="glass">
-      <div class="brand"><span class="brand-logo">📻</span>Rádio online</div>
+      <div class="brand"><span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M8 7l2-3M12 10v6M9 13h6M7 16h10"/><circle cx="17" cy="10" r="1" fill="currentColor"/></svg></span><span class="brand-name">Rádio online</span></div>
       <div class="header-actions">
         <button id="auth-open" class="icon-btn auth-button" type="button">Entrar</button>
         <button id="eq-header-toggle" class="icon-btn eq-header-toggle" type="button" aria-label="Abrir equalizador profissional" aria-expanded="false">
