@@ -924,18 +924,10 @@
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--c1, #ff3d5a), var(--c2, #a855f7));
+      background: url('./vinyl-realistic-512.png') center / contain no-repeat;
+      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
       animation: spin 4s linear infinite;
       animation-play-state: paused;
-      position: relative;
-    }
-
-    .player-art::after {
-      content: '';
-      position: absolute;
-      inset: 18px;
-      border-radius: 50%;
-      background: var(--bg);
     }
 
     body.is-playing .player-art {
