@@ -736,8 +736,6 @@
       overflow: hidden;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
       transition: transform 0.25s ease, border-color 0.25s ease;
     }
 
@@ -849,7 +847,6 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.15;
-      text-wrap: balance;
     }
 
     .station-genre-sm {
@@ -1739,21 +1736,15 @@
       }
 
       .stations {
-        display: flex;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 12px;
-        padding: 2px 2px 10px;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: thin;
       }
 
       .station {
-        flex: 0 0 min(78vw, 250px);
         min-height: 150px;
         padding: 16px;
         gap: 20px;
-        scroll-snap-align: start;
       }
 
       .station-name {
@@ -1807,15 +1798,15 @@
     <section class="hero glass">
       <div class="hero-text">
         <span class="live-badge">Ao vivo · 24h</span>
-        <h1>Escolha seu <span class="grad">som.</span></h1>
-        <p class="lead">Rádios nacionais e internacionais, sem parar.</p>
+        <h1>Escolha sua <span class="grad">rádio.</span></h1>
+        <p class="lead">Rádios nacionais e internacionais ao vivo, o dia todo.</p>
       </div>
 
       <div class="now-card">
         <div class="vinyl" aria-hidden="true"></div>
         <div class="now-text">
-          <div class="now-label" id="now-label">Escolha uma estação</div>
-          <div class="now-name" id="now-name">Pronto para tocar</div>
+          <div class="now-label" id="now-label">Rádio selecionada</div>
+          <div class="now-name" id="now-name">Escolha uma rádio para começar</div>
           <div class="bars" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
@@ -1823,8 +1814,8 @@
       </div>
     </section>
 
-    <div class="section-title">Estações <small id="station-count"></small></div>
-    <div class="genre-carousel" aria-label="Escolha um gênero musical">
+    <div class="section-title">Rádios disponíveis <small id="station-count"></small></div>
+    <div class="genre-carousel" aria-label="Escolha um estilo musical">
       <button id="genre-prev" class="genre-carousel-button" type="button" aria-label="Gêneros anteriores">‹</button>
       <div class="filters" id="genre-filters" role="tablist" aria-label="Filtrar por gênero">
       <button type="button" class="chip active" data-genre="all">Todas</button>
