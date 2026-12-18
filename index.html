@@ -506,7 +506,6 @@
     }
 
     .filters .chip.is-wheel-center::before {
-      animation-duration: 2.2s;
       filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 78%, #fff));
     }
 
@@ -541,9 +540,8 @@
       z-index: -2;
       inset: -2px;
       border-radius: inherit;
-      background: conic-gradient(from 0deg, transparent 0 67%, rgba(255, 255, 255, .3) 72%, var(--accent) 78%, rgba(167, 139, 250, .9) 82%, transparent 89%);
+      background: linear-gradient(135deg, rgba(255, 255, 255, .22), var(--accent), rgba(167, 139, 250, .88));
       filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 55%, transparent));
-      animation: chipOrbit 5.2s linear infinite;
     }
 
     .chip::after {
@@ -585,10 +583,6 @@
 
     .chip.chip-top.active::after {
       background: linear-gradient(135deg, #f97316, #ef4444);
-    }
-
-    @keyframes chipOrbit {
-      to { transform: rotate(360deg); }
     }
 
     .alphabet-index[hidden] {
