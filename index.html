@@ -463,7 +463,7 @@
       height: 72px;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: radial-gradient(ellipse, color-mix(in srgb, var(--wheel-accent, var(--accent)) 18%, transparent), transparent 68%);
+      background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%);
       filter: blur(12px);
       pointer-events: none;
     }
@@ -496,17 +496,17 @@
     }
 
     .filters .chip.active {
-      box-shadow: 0 8px 24px color-mix(in srgb, var(--chip-accent, var(--accent)) 26%, transparent);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 26%, transparent);
     }
 
     .filters .chip.is-wheel-center {
       color: #fff;
       text-shadow: 0 1px 12px rgba(255, 255, 255, .35);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 12px 34px -12px var(--chip-accent, var(--accent)), 0 0 28px color-mix(in srgb, var(--chip-accent, var(--accent)) 34%, transparent);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 12px 34px -12px var(--accent), 0 0 28px color-mix(in srgb, var(--accent) 34%, transparent);
     }
 
     .filters .chip.is-wheel-center::before {
-      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--chip-accent, var(--accent)) 78%, #fff));
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 78%, #fff));
     }
 
     .genre-wheel-caption {
@@ -540,8 +540,8 @@
       z-index: -2;
       inset: -2px;
       border-radius: inherit;
-      background: linear-gradient(135deg, rgba(255, 255, 255, .22), var(--chip-accent, var(--accent)), rgba(167, 139, 250, .88));
-      filter: drop-shadow(0 0 4px color-mix(in srgb, var(--chip-accent, var(--accent)) 55%, transparent));
+      background: linear-gradient(135deg, rgba(255, 255, 255, .22), var(--accent), rgba(167, 139, 250, .88));
+      filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 55%, transparent));
     }
 
     .chip::after {
@@ -562,7 +562,7 @@
     }
 
     .chip.active::after {
-      background: linear-gradient(135deg, var(--text), color-mix(in srgb, var(--text) 76%, var(--chip-accent, var(--accent))));
+      background: linear-gradient(135deg, var(--text), color-mix(in srgb, var(--text) 76%, var(--accent)));
     }
 
 
@@ -582,7 +582,7 @@
     }
 
     .chip.chip-top.active::after {
-      background: linear-gradient(135deg, var(--chip-accent, #f97316), color-mix(in srgb, var(--chip-accent, #f97316) 62%, #ef4444));
+      background: linear-gradient(135deg, #f97316, #ef4444);
     }
 
     .alphabet-index[hidden] {
@@ -2840,14 +2840,6 @@
     }
 
     const genreChips = [...genreFilters.querySelectorAll('.chip')];
-    const genreAccentColors = {
-      all: '#8b5cf6', favorites: '#ec4899', top: '#f97316', rock: '#ef4444',
-      electronic: '#06b6d4', megafunk: '#d946ef', pop: '#ec4899', mpb: '#22c55e',
-      hits: '#f97316', '80s': '#8b5cf6', '90s': '#14b8a6', '2000s': '#3b82f6',
-      lofi: '#14b8a6', samba: '#22c55e', forro: '#f97316', jazz: '#6366f1',
-      gospel: '#7c3aed', sertanejo: '#eab308', pagode: '#16a34a', reggae: '#22c55e'
-    };
-    genreChips.forEach((chip) => chip.style.setProperty('--chip-accent', genreAccentColors[chip.dataset.genre] || '#8b5cf6'));
     let genreWheelPosition = 0;
     let genreWheelTimer;
     let genreWheelDragging = false;
@@ -2865,7 +2857,6 @@
         const angle = visibleOffset * 24;
         const depth = Math.max(.08, 1 - Math.min(Math.abs(offset), 4) * .22);
         chip.classList.toggle('is-wheel-center', offset === 0);
-        if (offset === 0) genreFilters.style.setProperty('--wheel-accent', genreAccentColors[chip.dataset.genre] || '#8b5cf6');
         chip.style.transform = `translate(-50%, -50%) translateX(${visibleOffset * 150}px) rotateY(${angle}deg) scale(${.78 + depth * .22})`;
         chip.style.opacity = String(depth);
         chip.style.filter = `brightness(${.72 + depth * .28})`;
