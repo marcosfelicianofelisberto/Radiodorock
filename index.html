@@ -2790,7 +2790,32 @@
     function updateGenreWheel() {
       const total = genreChips.length;
       const step = 360 / total;
-      genreFilters.addEventListener('pointerdown', (event) => {
+      genreChips.forEach((chip, index) => {
+        let offset = index - genreWheelPosition;
+        if (offset > total / 2) offset -= total;
+        if (offset < -total / 2) offset += total;
+        const angle = offset * step;
+        const radians = angle * Math.PI / 180;
+        const depth = Math.max(0, Math.cos(radians));
+        chip.style.transform = `translate(-50%, -50%) rotateX(${angle}deg) translateZ(170px) rotateX(${-angle}deg)`;
+        chip.style.opacity = String(.12 + depth * .88);
+        chip.style.filter = `scale(${.78 + depth * .22})`;
+        chip.style.zIndex = String(Math.round(depth * 100));
+        chip.style.pointerEvents = depth > .05 ? 'auto' : 'none';
+      });
+    }
+
+    function rotateGenreWheel(step = 1) {
+      genreWheelPosition = (genreWheelPosition + step + genreChips.length) % genreChips.length;
+      updateGenreWheel();
+    }
+
+    function startGenreWheel() {
+      window.clearInterval(genreWheelTimer);
+      genreWheelTimer = window.setInterval(() => rotateGenreWheel(1), 2600);
+    }
+
+    genreFilters.addEventListener('pointerdown', (event) => {
       genreWheelDragging = false;
       genreWheelSuppressClick = false;
       genreWheelStartY = event.clientY;
@@ -2823,37 +2848,15 @@
     genreFilters.addEventListener('pointercancel', finishGenreDrag);
 
     genreChips.forEach((chip, index) => {
-        let offset = index - genreWheelPosition;
-        if (offset > total / 2) offset -= total;
-        if (offset < -total / 2) offset += total;
-        const angle = offset * step;
-        const radians = angle * Math.PI / 180;
-        const depth = Math.max(0, Math.cos(radians));
-        chip.style.transform = `translate(-50%, -50%) rotateX(${angle}deg) translateZ(170px) rotateX(${-angle}deg)`;
-        chip.style.opacity = String(.12 + depth * .88);
-        chip.style.filter = `scale(${.78 + depth * .22})`;
-        chip.style.zIndex = String(Math.round(depth * 100));
-        chip.style.pointerEvents = depth > .05 ? 'auto' : 'none';
-      });
-    }
-
-    function rotateGenreWheel(step = 1) {
-      genreWheelPosition = (genreWheelPosition + step + genreChips.length) % genreChips.length;
-      updateGenreWheel();
-    }
-
-    function startGenreWheel() {
-      window.clearInterval(genreWheelTimer);
-      genreWheelTimer = window.setInterval(() => rotateGenreWheel(1), 2600);
-    }
-
-    genreChips.forEach((chip, index) => {
       chip.addEventListener('click', () => {
         genreWheelPosition = index;
         updateGenreWheel();
         startGenreWheel();
       });
     });
+    updateGenreWheel();
+    startGenreWheel();
+
     genreFilters.addEventListener('mouseenter', () => window.clearInterval(genreWheelTimer));
     genreFilters.addEventListener('mouseleave', startGenreWheel);
     genreFilters.addEventListener('focusin', () => window.clearInterval(genreWheelTimer));
@@ -2871,7 +2874,8 @@
         if (genreWheelSuppressClick) return;
         document.querySelectorAll('#genre-filters .chip').forEach((item) => item.classList.toggle('active', item === chip));
         genreFilter = chip.dataset.genre;
-        chip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        genreWheelPosition = [...genreFilters.querySelectorAll('.chip')].indexOf(chip);
+        updateGenreWheel();
         applyFilters();
         syncAlphabetWithScroll(false);
       });
