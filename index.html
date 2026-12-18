@@ -454,10 +454,10 @@
     .filters {
       position: relative;
       display: block;
-      height: 68px;
+      height: 84px;
       padding: 0;
       overflow: hidden;
-      mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
       transform-style: preserve-3d;
     }
 
@@ -2789,7 +2789,7 @@
         const angle = offset * step;
         const radians = angle * Math.PI / 180;
         const depth = Math.max(0, Math.cos(radians));
-        chip.style.transform = `translate(-50%, -50%) rotateY(${angle}deg) translateZ(170px) rotateY(${-angle}deg)`;
+        chip.style.transform = `translate(-50%, -50%) rotateX(${angle}deg) translateZ(170px) rotateX(${-angle}deg)`;
         chip.style.opacity = String(.12 + depth * .88);
         chip.style.filter = `scale(${.78 + depth * .22})`;
         chip.style.zIndex = String(Math.round(depth * 100));
