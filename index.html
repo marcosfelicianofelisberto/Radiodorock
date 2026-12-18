@@ -574,69 +574,10 @@
     .station[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
     .station[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
 
-    .stations-carousel {
-      position: relative;
-      margin: 0 -2px;
-    }
-
     .stations {
-      display: flex;
-      gap: 14px;
-      overflow-x: auto;
-      padding: 4px 4px 18px;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: 4px;
-      overscroll-behavior-inline: contain;
-      scrollbar-width: thin;
-      scrollbar-color: color-mix(in srgb, var(--accent) 70%, transparent) transparent;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .stations::-webkit-scrollbar { height: 7px; }
-    .stations::-webkit-scrollbar-track { background: transparent; }
-    .stations::-webkit-scrollbar-thumb {
-      border-radius: 99px;
-      background: color-mix(in srgb, var(--accent) 70%, transparent);
-    }
-
-    .stations-carousel-button {
-      position: absolute;
-      z-index: 3;
-      top: 50%;
       display: grid;
-      place-items: center;
-      width: 42px;
-      height: 42px;
-      border: 1px solid var(--glass-border);
-      border-radius: 50%;
-      background: color-mix(in srgb, var(--glass-strong) 88%, var(--bg));
-      color: var(--text);
-      font-size: 1.55rem;
-      line-height: 1;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, .2);
-      transform: translateY(-50%);
-      transition: opacity .2s ease, transform .2s ease, background-color .2s ease;
-    }
-
-    .stations-carousel-button:hover:not(:disabled) {
-      background: var(--text);
-      color: var(--bg);
-      transform: translateY(-50%) scale(1.06);
-    }
-
-    .stations-carousel-button:disabled {
-      opacity: .25;
-      cursor: default;
-    }
-
-    .stations-carousel-button.prev { left: -13px; }
-    .stations-carousel-button.next { right: -13px; }
-
-    .stations-carousel-hint {
-      margin: -2px 4px 12px;
-      color: var(--muted);
-      font-size: .78rem;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
     }
 
     .alphabet-index {
@@ -691,14 +632,12 @@
 
     .station {
       position: relative;
-      flex: 0 0 clamp(258px, 31vw, 330px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 28px;
-      min-height: 190px;
+      min-height: 150px;
       padding: 20px;
-      scroll-snap-align: start;
       border-radius: var(--radius);
       color: inherit;
       font: inherit;
@@ -1704,24 +1643,15 @@
       }
 
       .stations {
+        grid-template-columns: 1fr 1fr;
         gap: 12px;
-        padding-inline: 2px;
       }
 
       .station {
-        flex-basis: min(82vw, 320px);
-        min-height: 185px;
+        min-height: 150px;
         padding: 16px;
         gap: 20px;
       }
-
-      .stations-carousel-button {
-        width: 38px;
-        height: 38px;
-      }
-
-      .stations-carousel-button.prev { left: -8px; }
-      .stations-carousel-button.next { right: -8px; }
 
       .station-name {
         font-size: 1.1rem;
@@ -1813,12 +1743,7 @@
       <button type="button" class="chip" data-genre="pagode">Pagode</button>
       <button type="button" class="chip" data-genre="reggae">Reggae</button>
     </div>
-    <div class="stations-carousel" aria-label="Carrossel de estações">
-      <button id="stations-prev" class="stations-carousel-button prev" type="button" aria-label="Estações anteriores">‹</button>
-      <main id="stations" class="stations"></main>
-      <button id="stations-next" class="stations-carousel-button next" type="button" aria-label="Próximas estações">›</button>
-    </div>
-    <div class="stations-carousel-hint">Deslize para os lados ou use as setas para escolher uma estação.</div>
+    <main id="stations" class="stations"></main>
 
     <footer>Obrigado por ouvir comigo.</footer>
   </div>
@@ -2195,8 +2120,6 @@
     const eqReset = document.getElementById('eq-reset');
     const eqBands = document.getElementById('eq-bands');
     const stationsEl = document.getElementById('stations');
-    const stationsPrev = document.getElementById('stations-prev');
-    const stationsNext = document.getElementById('stations-next');
     const themeToggle = document.getElementById('theme-toggle');
     const alphabetIndex = document.getElementById('alphabet-index');
     const alphabetIndicator = document.getElementById('alphabet-indicator');
@@ -2628,7 +2551,7 @@
       const station = STATIONS.find((item) => !item.card.hidden && stationLetter(displayStationName(item.name)) === letter);
       if (!station) return;
       updateAlphabetSelection(station, true);
-      station.card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+      station.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function renderAlphabetIndex() {
@@ -2707,22 +2630,6 @@
       jumpToLetter(alphabetLetters[nextIndex]);
     });
 
-    function updateCarouselControls() {
-      const maxScroll = Math.max(0, stationsEl.scrollWidth - stationsEl.clientWidth);
-      stationsPrev.disabled = stationsEl.scrollLeft <= 4;
-      stationsNext.disabled = stationsEl.scrollLeft >= maxScroll - 4;
-    }
-
-    function moveStations(direction) {
-      const distance = Math.max(stationsEl.clientWidth * 0.82, 260);
-      stationsEl.scrollBy({ left: direction * distance, behavior: 'smooth' });
-    }
-
-    stationsPrev.addEventListener('click', () => moveStations(-1));
-    stationsNext.addEventListener('click', () => moveStations(1));
-    stationsEl.addEventListener('scroll', updateCarouselControls, { passive: true });
-    window.addEventListener('resize', updateCarouselControls);
-
     // Filtro por gênero
     let genreFilter = 'all';
 
@@ -2762,8 +2669,6 @@
         ? `Top ${Math.min(TOP_LIMIT, ranking.length)}`
         : `${visibleCount} rádios ao vivo`;
       renderAlphabetIndex();
-      stationsEl.scrollTo({ left: 0, behavior: 'smooth' });
-      updateCarouselControls();
       if (current) updateRadioNavigationLabels();
     }
 
@@ -2778,7 +2683,6 @@
 
     renderAlphabetIndex();
     syncAlphabetWithScroll(false);
-    updateCarouselControls();
     loadLikeCounts();
     loadPlayCounts();
 
