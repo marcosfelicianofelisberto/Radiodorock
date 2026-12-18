@@ -558,11 +558,11 @@
     }
 
     .chip.active {
-      color: #fff;
+      color: var(--bg);
     }
 
     .chip.active::after {
-      background: linear-gradient(135deg, var(--chip-accent, var(--accent)), color-mix(in srgb, var(--chip-accent, var(--accent)) 58%, #111827));
+      background: linear-gradient(135deg, var(--text), color-mix(in srgb, var(--text) 76%, var(--chip-accent, var(--accent))));
     }
 
 
