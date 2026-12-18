@@ -734,6 +734,8 @@
       text-align: left;
       cursor: pointer;
       overflow: hidden;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: transform 0.25s ease, border-color 0.25s ease;
     }
 
@@ -877,6 +879,7 @@
       font-size: .78rem;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
       user-select: none;
       transition: transform .18s ease, color .18s ease, background-color .18s ease;
     }
@@ -1733,14 +1736,14 @@
       }
 
       .stations {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
         gap: 12px;
       }
 
       .station {
-        min-height: 150px;
-        padding: 16px;
-        gap: 20px;
+        min-height: 168px;
+        padding: 18px;
+        gap: 24px;
       }
 
       .station-name {
