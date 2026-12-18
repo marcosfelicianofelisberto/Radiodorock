@@ -474,6 +474,8 @@
       height: 118px;
       padding: 0;
       overflow: hidden;
+      touch-action: pan-y;
+      cursor: grab;
       mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
       transform-style: preserve-3d;
     }
@@ -2895,10 +2897,10 @@
 
     genreFilters.addEventListener('pointermove', (event) => {
       const distance = genreWheelStartX - event.clientX;
-      if (Math.abs(distance) < 8) return;
+      if (Math.abs(distance) < 4) return;
       genreWheelDragging = true;
       genreWheelSuppressClick = true;
-      const steps = Math.max(-2, Math.min(2, Math.round(distance / 90)));
+      const steps = Math.max(-3, Math.min(3, Math.round(distance / 55)));
       genreWheelPosition = (genreWheelStartPosition + steps + genreChips.length) % genreChips.length;
       updateGenreWheel();
       event.preventDefault();
