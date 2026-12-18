@@ -519,8 +519,13 @@
     }
 
     .station-plays-icon {
-      font-size: .62rem;
-      color: #f97316;
+      width: 6px;
+      height: 6px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #ff3d5a;
+      box-shadow: 0 0 0 3px rgba(255, 61, 90, 0.12);
+      animation: pulse 1.6s ease-in-out infinite;
     }
 
     .station[hidden] {
@@ -2460,7 +2465,7 @@
           <span class="station-source">${station.source}</span>
           <span class="station-meta">
             <span class="station-likes" role="button" tabindex="0" aria-label="Curtir ${displayStationName(station.name)}: 0 curtidas"><span class="station-likes-heart" aria-hidden="true">♡</span><span class="station-likes-count">0</span></span>
-            <span class="station-plays"><span class="station-plays-icon" aria-hidden="true">▶</span><span class="station-plays-count">0</span></span>
+            <span class="station-plays"><span class="station-plays-icon" aria-hidden="true"></span><span class="station-plays-count">0</span></span>
           </span>
         </span>
       `;
