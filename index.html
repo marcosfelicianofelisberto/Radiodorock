@@ -1130,8 +1130,6 @@
       align-items: flex-start;
       justify-content: center;
       overflow-y: auto;
-      overflow-x: hidden;
-      overscroll-behavior: contain;
       min-height: 100dvh;
       box-sizing: border-box;
       padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
@@ -3214,14 +3212,12 @@
       }
       const distance = deltaX;
       const direction = distance < 0 ? 1 : -1;
-      const maxDrag = Math.max(72, window.innerWidth * 0.28);
-      const visualDistance = Math.max(-maxDrag, Math.min(distance, maxDrag));
-      const progress = Math.min(Math.abs(visualDistance) / Math.max(window.innerWidth, 1), 1);
+      const progress = Math.min(Math.abs(distance) / Math.max(window.innerWidth, 1), 1);
       const previewStation = getAdjacentStation(direction);
       updateRadioPreview(previewStation, direction);
       radioScreenPreview.style.opacity = '1';
       const previewOffset = direction > 0 ? 112 - progress * 112 : -112 + progress * 112;
-      radioScreenCard.style.transform = `translateX(${visualDistance}px) scale(${1 - progress * .035})`;
+      radioScreenCard.style.transform = `translateX(${distance}px) scale(${1 - progress * .035})`;
       radioScreenPreview.style.transform = `translate(-50%, -50%) translateX(${previewOffset}%)`;
     }, { passive: true });
     radioScreen.addEventListener('touchend', (event) => {
