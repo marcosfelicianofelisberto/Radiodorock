@@ -454,7 +454,7 @@
     .filters {
       position: relative;
       display: block;
-      height: 84px;
+      height: 118px;
       padding: 0;
       overflow: hidden;
       mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
@@ -465,13 +465,17 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      min-width: 92px;
+      min-width: 126px;
+      padding: 11px 18px;
+      font-size: 1.02rem;
       text-align: center;
       white-space: nowrap;
       transform-origin: center center;
       backface-visibility: hidden;
       transition: transform .7s cubic-bezier(.22,.8,.28,1), opacity .7s ease, filter .7s ease;
       will-change: transform, opacity;
+      touch-action: none;
+      user-select: none;
     }
 
     .filters .chip.active {
@@ -2778,11 +2782,47 @@
     const genreChips = [...genreFilters.querySelectorAll('.chip')];
     let genreWheelPosition = 0;
     let genreWheelTimer;
+    let genreWheelDragging = false;
+    let genreWheelSuppressClick = false;
+    let genreWheelStartY = 0;
+    let genreWheelStartPosition = 0;
 
     function updateGenreWheel() {
       const total = genreChips.length;
       const step = 360 / total;
-      genreChips.forEach((chip, index) => {
+      genreFilters.addEventListener('pointerdown', (event) => {
+      genreWheelDragging = false;
+      genreWheelSuppressClick = false;
+      genreWheelStartY = event.clientY;
+      genreWheelStartPosition = genreWheelPosition;
+      genreFilters.setPointerCapture?.(event.pointerId);
+      window.clearInterval(genreWheelTimer);
+    });
+
+    genreFilters.addEventListener('pointermove', (event) => {
+      const distance = genreWheelStartY - event.clientY;
+      if (Math.abs(distance) < 8) return;
+      genreWheelDragging = true;
+      genreWheelSuppressClick = true;
+      const steps = Math.round(distance / 30);
+      genreWheelPosition = (genreWheelStartPosition + steps + genreChips.length) % genreChips.length;
+      updateGenreWheel();
+      event.preventDefault();
+    });
+
+    const finishGenreDrag = (event) => {
+      if (genreWheelDragging) {
+        event.preventDefault();
+        window.setTimeout(() => { genreWheelSuppressClick = false; }, 80);
+      }
+      genreWheelDragging = false;
+      startGenreWheel();
+    };
+
+    genreFilters.addEventListener('pointerup', finishGenreDrag);
+    genreFilters.addEventListener('pointercancel', finishGenreDrag);
+
+    genreChips.forEach((chip, index) => {
         let offset = index - genreWheelPosition;
         if (offset > total / 2) offset -= total;
         if (offset < -total / 2) offset += total;
@@ -2828,6 +2868,7 @@
 
     document.querySelectorAll('#genre-filters .chip').forEach((chip) => {
       chip.addEventListener('click', () => {
+        if (genreWheelSuppressClick) return;
         document.querySelectorAll('#genre-filters .chip').forEach((item) => item.classList.toggle('active', item === chip));
         genreFilter = chip.dataset.genre;
         chip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
