@@ -449,6 +449,23 @@
       display: block;
       margin: 0 0 18px;
       perspective: 900px;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .genre-carousel::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      left: 50%;
+      width: min(54vw, 430px);
+      height: 72px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%);
+      filter: blur(12px);
+      pointer-events: none;
     }
 
     .filters {
@@ -482,6 +499,17 @@
       box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 26%, transparent);
     }
 
+    .filters .chip.is-wheel-center {
+      color: #fff;
+      text-shadow: 0 1px 12px rgba(255, 255, 255, .35);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 12px 34px -12px var(--accent), 0 0 28px color-mix(in srgb, var(--accent) 34%, transparent);
+    }
+
+    .filters .chip.is-wheel-center::before {
+      animation-duration: 2.2s;
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 78%, #fff));
+    }
+
     .genre-wheel-caption {
       margin-top: 2px;
       color: var(--muted);
@@ -513,9 +541,9 @@
       z-index: -2;
       inset: -2px;
       border-radius: inherit;
-      background: conic-gradient(from 0deg, transparent 0 62%, rgba(255, 255, 255, 0.16) 69%, #67e8f9 76%, #a78bfa 80%, transparent 88%);
-      filter: drop-shadow(0 0 5px rgba(103, 232, 249, 0.7));
-      animation: chipOrbit 3.8s linear infinite;
+      background: conic-gradient(from 0deg, transparent 0 67%, rgba(255, 255, 255, .3) 72%, var(--accent) 78%, rgba(167, 139, 250, .9) 82%, transparent 89%);
+      filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 55%, transparent));
+      animation: chipOrbit 5.2s linear infinite;
     }
 
     .chip::after {
@@ -524,7 +552,7 @@
       z-index: -1;
       inset: 1px;
       border-radius: inherit;
-      background: var(--glass);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--glass-strong) 94%, transparent), color-mix(in srgb, var(--glass) 88%, transparent));
     }
 
     .chip:hover {
@@ -536,7 +564,7 @@
     }
 
     .chip.active::after {
-      background: var(--text);
+      background: linear-gradient(135deg, var(--text), color-mix(in srgb, var(--text) 76%, var(--accent)));
     }
 
 
@@ -2834,6 +2862,7 @@
         const visibleOffset = Math.max(-3, Math.min(3, offset));
         const angle = visibleOffset * 24;
         const depth = Math.max(.08, 1 - Math.min(Math.abs(offset), 4) * .22);
+        chip.classList.toggle('is-wheel-center', offset === 0);
         chip.style.transform = `translate(-50%, -50%) translateX(${visibleOffset * 150}px) rotateY(${angle}deg) scale(${.78 + depth * .22})`;
         chip.style.opacity = String(depth);
         chip.style.filter = `brightness(${.72 + depth * .28})`;
