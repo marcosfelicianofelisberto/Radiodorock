@@ -7,6 +7,8 @@ create table if not exists public.radio_play_counts (
 
 alter table public.radio_play_counts enable row level security;
 
+grant select on table public.radio_play_counts to anon, authenticated;
+
 create policy "leitura publica das reproducoes" on public.radio_play_counts
   for select using (true);
 
