@@ -1584,6 +1584,11 @@
       white-space: nowrap;
     }
 
+    /* A troca de rádio é feita puxando a tela; não é necessário exibir a barra de faixa. */
+    .radio-screen .radio-screen-track {
+      display: none;
+    }
+
     .radio-screen-actions {
       display: flex;
       align-items: center;
@@ -1840,7 +1845,7 @@
       }
 
       .radio-screen-subtitle {
-        margin: 6px 0 14px;
+        margin: 6px 0 4px;
       }
 
       .radio-screen-track {
