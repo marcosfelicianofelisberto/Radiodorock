@@ -2784,24 +2784,23 @@
     let genreWheelTimer;
     let genreWheelDragging = false;
     let genreWheelSuppressClick = false;
-    let genreWheelStartY = 0;
+    let genreWheelStartX = 0;
     let genreWheelStartPosition = 0;
 
     function updateGenreWheel() {
       const total = genreChips.length;
-      const step = 360 / total;
       genreChips.forEach((chip, index) => {
         let offset = index - genreWheelPosition;
         if (offset > total / 2) offset -= total;
         if (offset < -total / 2) offset += total;
-        const angle = offset * step;
-        const radians = angle * Math.PI / 180;
-        const depth = Math.max(0, Math.cos(radians));
-        chip.style.transform = `translate(-50%, -50%) rotateY(${angle}deg) translateZ(170px) rotateY(${-angle}deg)`;
-        chip.style.opacity = String(.12 + depth * .88);
-        chip.style.filter = `scale(${.78 + depth * .22})`;
+        const visibleOffset = Math.max(-3, Math.min(3, offset));
+        const angle = visibleOffset * 24;
+        const depth = Math.max(.08, 1 - Math.min(Math.abs(offset), 4) * .22);
+        chip.style.transform = `translate(-50%, -50%) translateX(${visibleOffset * 150}px) rotateY(${angle}deg) scale(${.78 + depth * .22})`;
+        chip.style.opacity = String(depth);
+        chip.style.filter = `brightness(${.72 + depth * .28})`;
         chip.style.zIndex = String(Math.round(depth * 100));
-        chip.style.pointerEvents = depth > .05 ? 'auto' : 'none';
+        chip.style.pointerEvents = Math.abs(offset) <= 2 ? 'auto' : 'none';
       });
     }
 
@@ -2818,14 +2817,14 @@
     genreFilters.addEventListener('pointerdown', (event) => {
       genreWheelDragging = false;
       genreWheelSuppressClick = false;
-      genreWheelStartY = event.clientY;
+      genreWheelStartX = event.clientX;
       genreWheelStartPosition = genreWheelPosition;
       genreFilters.setPointerCapture?.(event.pointerId);
       window.clearInterval(genreWheelTimer);
     });
 
     genreFilters.addEventListener('pointermove', (event) => {
-      const distance = genreWheelStartY - event.clientY;
+      const distance = genreWheelStartX - event.clientX;
       if (Math.abs(distance) < 8) return;
       genreWheelDragging = true;
       genreWheelSuppressClick = true;
