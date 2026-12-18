@@ -3208,7 +3208,7 @@
         swipeStartX = null;
         swipeStartY = null;
         radioScreenCard.style.transition = 'transform .2s ease';
-        radioScreenCard.style.transform = '';
+        radioScreenCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
         radioScreenPreview.style.opacity = '0';
         return;
       }
@@ -3221,7 +3221,7 @@
       updateRadioPreview(previewStation, direction);
       radioScreenPreview.style.opacity = '1';
       const previewOffset = direction > 0 ? 112 - progress * 112 : -112 + progress * 112;
-      radioScreenCard.style.transform = `translateX(${visualDistance}px) scale(${1 - progress * .035})`;
+      radioScreenCard.style.transform = `translate3d(${visualDistance}px, 0, 0) scale(${1 - progress * .035})`;
       radioScreenPreview.style.transform = `translate(-50%, -50%) translateX(${previewOffset}%)`;
     }, { passive: true });
     radioScreen.addEventListener('touchend', (event) => {
@@ -3232,7 +3232,7 @@
       const direction = distance < 0 ? 1 : -1;
       if (Math.abs(distance) < 48) {
         radioScreenCard.style.transition = 'transform .25s ease';
-        radioScreenCard.style.transform = '';
+        radioScreenCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
         radioScreenPreview.style.transition = 'transform .25s ease';
         radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
         radioScreenPreview.style.opacity = '0';
@@ -3240,7 +3240,7 @@
       }
       navigateRadio(direction, false);
       radioScreenCard.style.transition = 'none';
-      radioScreenCard.style.transform = '';
+      radioScreenCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
       radioScreenPreview.style.transition = 'none';
       radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
       radioScreenPreview.style.opacity = '0';
@@ -3249,7 +3249,7 @@
       swipeStartX = null;
       swipeStartY = null;
       radioScreenCard.style.transition = 'transform .25s ease';
-      radioScreenCard.style.transform = '';
+      radioScreenCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
       radioScreenPreview.style.transition = 'transform .25s ease';
       radioScreenPreview.style.transform = 'translate(-50%, -50%) translateX(112%)';
       radioScreenPreview.style.opacity = '0';
