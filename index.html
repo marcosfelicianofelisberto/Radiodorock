@@ -1732,7 +1732,12 @@
       <button type="button" class="chip" data-genre="mpb">MPB</button>
       <button type="button" class="chip" data-genre="hits">Hits</button>
       <button type="button" class="chip" data-genre="80s">Anos 80</button>
+      <button type="button" class="chip" data-genre="90s">Anos 90</button>
+      <button type="button" class="chip" data-genre="2000s">Anos 2000</button>
       <button type="button" class="chip" data-genre="lofi">Lo-Fi</button>
+      <button type="button" class="chip" data-genre="samba">Samba</button>
+      <button type="button" class="chip" data-genre="forro">Forró/Piseiro</button>
+      <button type="button" class="chip" data-genre="jazz">Jazz/Blues</button>
       <button type="button" class="chip" data-genre="gospel">Gospel</button>
       <button type="button" class="chip" data-genre="sertanejo">Sertanejo</button>
       <button type="button" class="chip" data-genre="pagode">Pagode</button>
@@ -1893,7 +1898,7 @@
       { region: 'int', genre: "Hard Rock", name: "Hard Rock", source: "181.fm", c1: '#dc2626', c2: '#7f1d1d', url: 'https://listen.181fm.com/181-hardrock_128k.mp3' },
       { region: 'int', genre: "80s Hair Metal", name: "Hairband", source: "181.fm", c1: '#ec4899', c2: '#a855f7', url: 'https://listen.181fm.com/181-hairband_128k.mp3' },
       { region: 'int', genre: "Rock Alternativo", name: "The Buzz", source: "181.fm", c1: '#8b5cf6', c2: '#22d3ee', url: 'https://listen.181fm.com/181-buzz_128k.mp3' },
-      { region: 'int', genre: "Alternativo 90s", name: "90s Alternative", source: "181.fm", c1: '#14b8a6', c2: '#84cc16', url: 'https://listen.181fm.com/181-90salt_128k.mp3' },
+      { category: '90s', region: 'int', genre: "Alternativo 90s", name: "90s Alternative", source: "181.fm", c1: '#14b8a6', c2: '#84cc16', url: 'https://listen.181fm.com/181-90salt_128k.mp3' },
       { region: 'int', genre: "Rock Mix", name: "Radio Paradise Rock", source: "Radio Paradise", c1: '#0ea5e9', c2: '#6366f1', url: 'https://stream.radioparadise.com/rock-128' },
       { region: 'br', genre: "A Rádio Rock", name: "89 FM", source: "São Paulo · 89,1", c1: '#ef4444', c2: '#111827', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_89FMAAC.aac' },
       { region: 'br', genre: "Classic Rock", name: "Kiss FM", source: "São Paulo · 92,5", c1: '#e11d48', c2: '#f59e0b', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_KISSFM_ADP.aac' },
@@ -1952,6 +1957,19 @@
       { category: 'pagode', genre: "Pagode", name: "Pagode pra Valer", source: "Brasil", c1: '#22c55e', c2: '#16a34a', url: 'https://stm15.xcast.com.br:12534/;' },
       { category: 'pagode', genre: "Samba e Pagode", name: "Geração Samba e Pagode", source: "Brasil", c1: '#f97316', c2: '#dc2626', url: 'https://stream.geracaoradios.com.br/listen/samba/radio' },
       { category: 'pagode', genre: "Pagode", name: "Souto Pagode", source: "Brasil", c1: '#e11d48', c2: '#7c3aed', url: 'https://centova5.transmissaodigital.com:20027/;' },
+      { category: 'forro', genre: "Forró", name: "MGT Forró", source: "Brasil", c1: '#f97316', c2: '#b45309', url: 'https://cast.mgtradio.net/radio/8050/aac' },
+      { category: 'forro', genre: "Forró", name: "Rádio Brasil Forró", source: "Brasil", c1: '#eab308', c2: '#dc2626', url: 'https://stm10.xcast.com.br:9296/stream' },
+      { category: 'forro', genre: "Forró Brega", name: "Rádio Forró Brega", source: "Brasil", c1: '#ec4899', c2: '#f97316', url: 'https://stream.zeno.fm/38zc8xggntzuv' },
+      { category: 'samba', genre: "Samba", name: "Rádio Amigos do Samba", source: "Brasil", c1: '#dc2626', c2: '#f59e0b', url: 'https://stm8.voxhd.com.br:8342/' },
+      { category: 'samba', genre: "Samba", name: "Samba FM", source: "Brasil", c1: '#16a34a', c2: '#eab308', url: 'https://hts01.brascast.com:8428/stream' },
+      { category: 'jazz', genre: "Smooth Jazz", name: "Smooth Jazz Lounge", source: "Rádio online", c1: '#2563eb', c2: '#7c3aed', url: 'https://radio4.vip-radios.fm:18060/stream-128kmp3-SmoothJazzLounge' },
+      { category: 'jazz', genre: "Smooth Jazz", name: "Tropical Smooth Jazz", source: "Brasil", c1: '#06b6d4', c2: '#14b8a6', url: 'https://servidor32-3.brlogic.com:8230/live' },
+      { category: 'jazz', genre: "Bossa Jazz", name: "Bossa Jazz Brasil", source: "Brasil", c1: '#f59e0b', c2: '#16a34a', url: 'https://centova5.transmissaodigital.com:20104/live' },
+      { category: '90s', genre: "Flashback", name: "Rádio Studio Flashback", source: "Brasil", c1: '#8b5cf6', c2: '#ec4899', url: 'https://stream-163.zeno.fm/6gv76f1xruquv?zs=SvdWy-tsTtCXPZ9IZC0ASA' },
+      { category: '90s', genre: "Flashback", name: "Rádio 107.1 FM", source: "Brasil", c1: '#ef4444', c2: '#f59e0b', url: 'https://servidor25.brlogic.com:7024/live' },
+      { category: '2000s', genre: "Dance Anos 2000", name: "Rádio Dance Music Anos 2000", source: "Brasil", c1: '#ec4899', c2: '#6366f1', url: 'https://cloud1.cdnseguro.com:2190/;' },
+      { category: '2000s', genre: "Anos 2000", name: "Rádio Furacão 2000", source: "Brasil", c1: '#f97316', c2: '#e11d48', url: 'https://servidor24-1.brlogic.com:7516/live?source=website' },
+      { category: '2000s', genre: "Anos 2000", name: "Brasil 2000", source: "Brasil", c1: '#2563eb', c2: '#06b6d4', url: 'https://app.micast.com.br/radio/brasil-2000-fm' },
       { category: 'reggae', genre: "Reggae", name: "1.FM Reggae", source: "Rádio online", c1: '#16a34a', c2: '#eab308', url: 'https://strm112.1.fm/reggae_mobile_mp3' },
       { category: 'reggae', genre: "Reggae", name: "Joint Radio Reggae", source: "Reggae online", c1: '#15803d', c2: '#facc15', url: 'https://star.jointil.net/proxy/jrn_reggae?mp=/stream' },
       { category: 'reggae', genre: "Reggae · Roots · Dancehall", name: "Party Vibe Reggae", source: "Reggae online", c1: '#16a34a', c2: '#f97316', url: 'https://stream.rcast.net/254032' },
