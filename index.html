@@ -391,12 +391,55 @@
       color: var(--muted);
     }
 
+    .genre-carousel {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 14px;
+    }
+
     .filters {
       display: flex;
+      flex: 1;
+      min-width: 0;
       gap: 8px;
-      margin: 0 0 14px;
+      margin: 0;
+      padding: 2px 4px 5px;
       overflow-x: auto;
+      scroll-behavior: smooth;
+      scroll-snap-type: x proximity;
       scrollbar-width: none;
+      mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .genre-carousel-button {
+      z-index: 2;
+      display: grid;
+      flex: 0 0 34px;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--glass-border);
+      border-radius: 50%;
+      background: var(--glass-strong);
+      color: var(--text);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: opacity .2s ease, background-color .2s ease;
+    }
+
+    .genre-carousel-button:hover:not(:disabled) {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .genre-carousel-button:disabled {
+      opacity: .25;
+      cursor: default;
     }
 
     .chip {
@@ -1721,7 +1764,9 @@
     </section>
 
     <div class="section-title">Estações <small id="station-count"></small></div>
-    <div class="filters" id="genre-filters" role="tablist" aria-label="Filtrar por gênero">
+    <div class="genre-carousel" aria-label="Escolha um gênero musical">
+      <button id="genre-prev" class="genre-carousel-button" type="button" aria-label="Gêneros anteriores">‹</button>
+      <div class="filters" id="genre-filters" role="tablist" aria-label="Filtrar por gênero">
       <button type="button" class="chip active" data-genre="all">Todas</button>
       <button type="button" class="chip" data-genre="favorites">♥ Favoritos</button>
       <button type="button" class="chip chip-top" data-genre="top"><span class="chip-fire" aria-hidden="true">🔥</span> Mais tocadas</button>
@@ -1742,6 +1787,8 @@
       <button type="button" class="chip" data-genre="sertanejo">Sertanejo</button>
       <button type="button" class="chip" data-genre="pagode">Pagode</button>
       <button type="button" class="chip" data-genre="reggae">Reggae</button>
+      </div>
+      <button id="genre-next" class="genre-carousel-button" type="button" aria-label="Próximos gêneros">›</button>
     </div>
     <main id="stations" class="stations"></main>
 
@@ -2120,6 +2167,9 @@
     const eqReset = document.getElementById('eq-reset');
     const eqBands = document.getElementById('eq-bands');
     const stationsEl = document.getElementById('stations');
+    const genreFilters = document.getElementById('genre-filters');
+    const genrePrev = document.getElementById('genre-prev');
+    const genreNext = document.getElementById('genre-next');
     const themeToggle = document.getElementById('theme-toggle');
     const alphabetIndex = document.getElementById('alphabet-index');
     const alphabetIndicator = document.getElementById('alphabet-indicator');
@@ -2672,10 +2722,26 @@
       if (current) updateRadioNavigationLabels();
     }
 
+    function updateGenreCarouselControls() {
+      const maxScroll = Math.max(0, genreFilters.scrollWidth - genreFilters.clientWidth);
+      genrePrev.disabled = genreFilters.scrollLeft <= 4;
+      genreNext.disabled = genreFilters.scrollLeft >= maxScroll - 4;
+    }
+
+    function moveGenreCarousel(direction) {
+      genreFilters.scrollBy({ left: direction * Math.max(genreFilters.clientWidth * .72, 180), behavior: 'smooth' });
+    }
+
+    genrePrev.addEventListener('click', () => moveGenreCarousel(-1));
+    genreNext.addEventListener('click', () => moveGenreCarousel(1));
+    genreFilters.addEventListener('scroll', updateGenreCarouselControls, { passive: true });
+    window.addEventListener('resize', updateGenreCarouselControls);
+
     document.querySelectorAll('#genre-filters .chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         document.querySelectorAll('#genre-filters .chip').forEach((item) => item.classList.toggle('active', item === chip));
         genreFilter = chip.dataset.genre;
+        chip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         applyFilters();
         syncAlphabetWithScroll(false);
       });
@@ -2683,6 +2749,7 @@
 
     renderAlphabetIndex();
     syncAlphabetWithScroll(false);
+    updateGenreCarouselControls();
     loadLikeCounts();
     loadPlayCounts();
 
