@@ -472,7 +472,7 @@
       white-space: nowrap;
       transform-origin: center center;
       backface-visibility: hidden;
-      transition: transform .7s cubic-bezier(.22,.8,.28,1), opacity .7s ease, filter .7s ease;
+      transition: transform 1.05s cubic-bezier(.22,.8,.28,1), opacity 1.05s ease, filter 1.05s ease;
       will-change: transform, opacity;
       touch-action: none;
       user-select: none;
@@ -2811,7 +2811,7 @@
 
     function startGenreWheel() {
       window.clearInterval(genreWheelTimer);
-      genreWheelTimer = window.setInterval(() => rotateGenreWheel(1), 2600);
+      genreWheelTimer = window.setInterval(() => rotateGenreWheel(1), 4200);
     }
 
     genreFilters.addEventListener('pointerdown', (event) => {
@@ -2828,7 +2828,7 @@
       if (Math.abs(distance) < 8) return;
       genreWheelDragging = true;
       genreWheelSuppressClick = true;
-      const steps = Math.round(distance / 30);
+      const steps = Math.max(-2, Math.min(2, Math.round(distance / 90)));
       genreWheelPosition = (genreWheelStartPosition + steps + genreChips.length) % genreChips.length;
       updateGenreWheel();
       event.preventDefault();
